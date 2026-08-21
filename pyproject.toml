@@ -1,0 +1,63 @@
+[project]
+name = "testudo"
+version = "0.1.0"
+description = "Piattaforma per definire, applicare, monitorare e auditare guardrail su applicazioni LLM"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+
+# Dipendenze del core: deliberatamente minime.
+# Ogni dipendenza qui e' una riga in THIRD-PARTY-NOTICES e una voce nel SBOM
+# che il cliente leggera' in due diligence.
+dependencies = [
+  "pydantic>=2.7,<3",
+  # Motore regex a tempo lineare. NON e' un'ottimizzazione: e' cio' che rende
+  # eseguibili in sicurezza le regole scritte dal cliente. Misurato, il pattern
+  # `(a+)+$` costa 0,02 ms con RE2 e oltre 3 secondi con `re` della stdlib.
+  # Licenza BSD-3-Clause verificata il 2026-08-19 (upstream google/re2 e binding).
+  "google-re2>=1.1",
+  # Persistenza. SQLite in sviluppo e nell'appliance monoutente, PostgreSQL in
+  # produzione: stesso codice, TESTUDO_DATABASE_URL diverso.
+  # Licenza MIT verificata il 2026-08-20.
+  "SQLAlchemy>=2.0,<3",
+]
+
+[project.optional-dependencies]
+# Adapter upstream: pin ESATTI, mai `>=`.
+# guardrails-ai e' pre-1.0 e rompe a ogni minor; llm-guard ha un rischio di
+# manutenzione. Vedi testudo/adapters/README.md regola 5.
+adapters = [
+  "presidio-analyzer==2.2.364",
+  "presidio-anonymizer==2.2.364",
+  "llm-guard==0.3.16",
+]
+api = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30,<1",
+  "jsonschema>=4,<5",
+]
+dev = [
+  "pytest>=8,<9",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.6,<1",
+]
+compliance = [
+  "cyclonedx-bom>=4,<8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B"]

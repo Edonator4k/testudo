@@ -1,0 +1,26 @@
+# Ambiente e artefatti di build
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+sbom/
+
+# Database di lavoro: contiene la configurazione e il registro di audit
+# dell'installazione locale. Non va versionato.
+testudo.db
+*.db-journal
+
+# --------------------------------------------------------------------------
+# Documenti non inclusi nella pubblicazione
+# --------------------------------------------------------------------------
+# Restano nella copia di lavoro ma non nella repository pubblica. Sono esclusi
+# deliberatamente, non per dimenticanza: contengono analisi commerciali e un
+# registro di esposizione legale, materiale che non ha ragione di essere
+# pubblico e che sarebbe imprudente rendere tale.
+docs/business-model.md
+docs/open-questions.md
+docs/component-analysis.md
+docs/roadmap-priorities.md
+docs/integration-guide.md
+docs/spi-providers.md
+docs/model-options.md

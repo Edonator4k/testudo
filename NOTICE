@@ -1,0 +1,14 @@
+Testudo
+Copyright 2026 Testudo contributors
+
+Questo prodotto include software sviluppato come parte del progetto Testudo,
+distribuito con licenza Apache License, Version 2.0 (vedi il file LICENSE).
+
+Le attribuzioni delle componenti di terze parti incluse nella distribuzione
+sono raccolte nel file THIRD-PARTY-NOTICES.md, generato automaticamente da
+tools/generate_notices.py a ogni build.
+
+Apache License 2.0, sezione 6, non concede diritti sull'uso dei marchi: i nomi
+e i loghi dei progetti di terze parti analizzati o integrati non compaiono
+nell'interfaccia utente ne' nei nomi dei componenti di questo progetto, e non
+e' implicata alcuna approvazione da parte dei rispettivi titolari.
