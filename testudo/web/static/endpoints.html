@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testudo — Endpoint protetti</title>
+<link rel="stylesheet" href="/ui/testudo.css">
+</head>
+<body>
+<header>
+  <div class="brand">Testudo<span>guardrail per applicazioni LLM</span></div>
+  <nav>
+    <a href="/ui/prompt.html" data-nav="prompt">Prova prompt</a>
+    <a href="/ui/output.html" data-nav="output">Prova risposte</a>
+    <a href="/ui/endpoints.html" data-nav="endpoints">Endpoint</a>
+    <a href="/ui/policy.html" data-nav="policy">Policy e regole</a>
+    <a href="/ui/report.html" data-nav="report">Reportistica</a>
+  </nav>
+</header>
+<main>
+
+  <div class="card">
+    <h2>Endpoint protetti</h2>
+    <p class="hint">Ogni applicazione ha il proprio edge, con provider, modello a monte e profilo di policy
+      distinti. Una sola piattaforma protegge pi&ugrave; applicazioni esposte in aree diverse.
+      L&rsquo;applicazione cambia solo l&rsquo;indirizzo di base: nessuna modifica al codice.</p>
+    <div id="list"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Configura un endpoint</h2>
+      <div class="row" style="margin-top:0">
+        <input id="e-id" placeholder="identificativo, es. geo-insight" style="flex:1;min-width:190px">
+        <input id="e-name" placeholder="Nome descrittivo" style="flex:2;min-width:210px">
+      </div>
+      <div class="row">
+        <input id="e-desc" placeholder="Descrizione (facoltativa)" style="flex:1">
+      </div>
+      <div class="row">
+        <select id="e-provider" style="flex:2;min-width:210px"></select>
+        <input id="e-workspace" placeholder="Workspace" style="flex:1;min-width:150px">
+      </div>
+      <div class="row">
+        <input id="e-url" placeholder="Endpoint del modello a monte, es. https://api.openai.com/v1" style="flex:1">
+      </div>
+      <div class="row" id="e-azure-row" style="display:none">
+        <input id="e-apiversion" placeholder="api-version (Azure), es. 2024-10-21" style="flex:1">
+      </div>
+      <div class="row">
+        <select id="e-auth" style="flex:2"></select>
+        <input id="e-authenv" placeholder="Nome della variabile" style="flex:1;display:none">
+      </div>
+      <div class="row">
+        <select id="e-policy" style="flex:2;min-width:190px"></select>
+        <select id="e-env" style="flex:1"></select>
+      </div>
+      <div class="row">
+        <input id="e-models" placeholder="Modelli ammessi, separati da virgola (vuoto = tutti)" style="flex:1">
+      </div>
+      <div class="row">
+        <input id="e-modelmap" placeholder="Riscrittura modelli: gpt-4o=deployment-aziendale, uno per virgola" style="flex:1">
+      </div>
+      <div class="row">
+        <select id="e-onblock" style="flex:1"></select>
+      </div>
+      <div class="row">
+        <label class="note"><input type="checkbox" id="e-enabled" checked style="width:auto"> attivo</label>
+        <label class="note" title="Se un agente viene bloccato, gli altri del turno non proseguono">
+          <input type="checkbox" id="e-failclosed" style="width:auto"> interrompi l&rsquo;intero turno al primo blocco</label>
+      </div>
+
+      <h2 style="font-size:14px;margin-top:18px">Sottoagenti</h2>
+      <p class="hint">Policy diverse per agenti diversi della stessa applicazione. Il riconoscimento avviene
+        dal prompt di sistema o dal modello: l&rsquo;applicazione non va modificata.</p>
+      <div id="e-subagents"></div>
+      <div class="row">
+        <button class="ghost" id="e-add-sub">Aggiungi sottoagente</button>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button id="e-save">Salva endpoint</button>
+        <button class="ghost" id="e-clear">Pulisci</button>
+        <span class="note" id="e-status"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Integrazione</h2>
+      <p class="hint">Selezionare un endpoint dall&rsquo;elenco per ottenere le istruzioni.
+        Per un&rsquo;applicazione Python che usa il client OpenAI, l&rsquo;integrazione &egrave; una
+        variabile d&rsquo;ambiente: il client legge <span class="mono">OPENAI_BASE_URL</span> da solo.</p>
+      <div id="integration"><p class="empty">Nessun endpoint selezionato.</p></div>
+    </div>
+  </div>
+
+</main>
+<script src="/ui/testudo.js"></script>
+<script>
+document.querySelector('[data-nav=endpoints]').classList.add('active');
+const $ = (id) => document.getElementById(id);
+
+let OPTIONS = { providers: [], upstream_auth: [], on_block: [], environments: [] };
+let endpoints = [];
+let subagents = [];
+let policies = [];
+
+const optionList = (items, selected) => items.map((o) =>
+  `<option value="${esc(o.value)}" ${o.value === selected ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
+
+const labelOf = (group, value) => ((OPTIONS[group] || []).find((o) => o.value === value) || {}).label || value;
+
+function renderSubagents() {
+  if (!subagents.length) {
+    $('e-subagents').innerHTML = '<p class="note">Nessun sottoagente: si applica la policy dell&rsquo;endpoint a tutte le chiamate.</p>';
+    return;
+  }
+  $('e-subagents').innerHTML = `<div style="overflow-x:auto"><table>
+    <thead><tr><th>Nome</th><th>Riconoscimento</th><th>Valore</th><th>Policy</th><th>Apre il turno</th><th></th></tr></thead>
+    <tbody>${subagents.map((sa, i) => `<tr>
+      <td><input data-i="${i}" data-f="name" value="${esc(sa.name)}" style="min-width:130px"></td>
+      <td><select data-i="${i}" data-f="criterio" style="min-width:150px">
+        <option value="system_prompt_contains" ${sa.criterio === 'system_prompt_contains' ? 'selected' : ''}>Prompt contiene</option>
+        <option value="model" ${sa.criterio === 'model' ? 'selected' : ''}>Modello</option>
+        <option value="system_prompt_sha256" ${sa.criterio === 'system_prompt_sha256' ? 'selected' : ''}>Hash del prompt</option>
+      </select></td>
+      <td><input data-i="${i}" data-f="valore" value="${esc(sa.valore)}" style="min-width:200px"
+           placeholder="${sa.criterio === 'system_prompt_contains' ? 'testo, o piu\' testi separati da virgola' : 'valore esatto'}"></td>
+      <td><select data-i="${i}" data-f="policy_id" style="min-width:170px">
+        ${optionList(policies.map((p) => ({ value: p.policy_id, label: p.display_name })), sa.policy_id)}
+      </select></td>
+      <td style="text-align:center"><input type="checkbox" data-i="${i}" data-f="starts_turn"
+           ${sa.starts_turn ? 'checked' : ''} style="width:auto"
+           title="L'agente che apre l'interazione: azzera un'eventuale interruzione del turno precedente"></td>
+      <td><button class="ghost" data-rm-sub="${i}">Rimuovi</button></td>
+    </tr>`).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Un sottoagente senza criterio non corrisponde a nulla e la sua
+    policy non verrebbe mai applicata. Marcare come &laquo;apre il turno&raquo; l&rsquo;agente che inizia la
+    catena: &egrave; ci&ograve; che consente al blocco di esaurirsi con il turno invece di restare attivo.</p>`;
+
+  $('e-subagents').querySelectorAll('[data-f]').forEach((el) => {
+    el.onchange = () => {
+      const sa = subagents[Number(el.dataset.i)];
+      sa[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value;
+      if (el.dataset.f === 'criterio') renderSubagents();
+    };
+  });
+  $('e-subagents').querySelectorAll('[data-rm-sub]').forEach((b) => {
+    b.onclick = () => { subagents.splice(Number(b.dataset.rmSub), 1); renderSubagents(); };
+  });
+}
+
+function subagentsToPayload() {
+  return subagents.filter((sa) => sa.name && sa.valore).map((sa) => ({
+    name: sa.name,
+    policy_id: sa.policy_id,
+    starts_turn: !!sa.starts_turn,
+    system_prompt_contains: sa.criterio === 'system_prompt_contains'
+      ? sa.valore.split(',').map((x) => x.trim()).filter(Boolean) : [],
+    model: sa.criterio === 'model' ? sa.valore.trim() : null,
+    system_prompt_sha256: sa.criterio === 'system_prompt_sha256' ? sa.valore.trim() : null,
+  }));
+}
+
+function subagentsFromEndpoint(e) {
+  return (e.subagents || []).map((sa) => ({
+    name: sa.name, policy_id: sa.policy_id, starts_turn: !!sa.starts_turn,
+    criterio: (sa.system_prompt_contains || []).length ? 'system_prompt_contains'
+      : sa.model ? 'model' : 'system_prompt_sha256',
+    valore: (sa.system_prompt_contains || []).join(', ') || sa.model || sa.system_prompt_sha256 || '',
+  }));
+}
+
+async function load() {
+  const [data, pol, options] = await Promise.all([
+    api('/v1/endpoints'), api('/v1/policies'), api('/v1/catalog/options'),
+  ]);
+  endpoints = data.endpoints;
+  OPTIONS = options;
+
+  const seen = new Set();
+  policies = pol.policies.filter((p) => !seen.has(p.policy_id) && seen.add(p.policy_id));
+  $('e-policy').innerHTML = optionList(policies.map((p) => ({ value: p.policy_id, label: p.display_name })));
+  $('e-provider').innerHTML = optionList(OPTIONS.providers, 'openai');
+  $('e-auth').innerHTML = optionList(OPTIONS.upstream_auth, 'passthrough');
+  $('e-onblock').innerHTML = optionList(OPTIONS.on_block, 'content_filter');
+  $('e-env').innerHTML = optionList(OPTIONS.environments, 'prod');
+
+  if (!endpoints.length) {
+    $('list').innerHTML = '<p class="empty">Nessun endpoint configurato.</p>';
+    return;
+  }
+  $('list').innerHTML = `<table>
+    <thead><tr><th>Endpoint</th><th>Provider</th><th>Modello a monte</th><th>Policy</th>
+      <th>Sottoagenti</th><th>Sessione</th><th>Stato</th><th></th></tr></thead>
+    <tbody>${endpoints.map((e) => `<tr>
+      <td class="mono">${esc(e.endpoint_id)}<div class="note">${esc(e.display_name)}</div></td>
+      <td>${chip(labelOf('providers', e.provider), 'neutral')}</td>
+      <td class="mono">${esc(e.upstream_base_url)}</td>
+      <td class="mono">${esc(e.policy_id)}<div class="note">${esc(e.environment)}</div></td>
+      <td>${(e.subagents || []).length
+        ? (e.subagents || []).map((sa) => `<div class="note mono">${esc(sa.name)} &rarr; ${esc(sa.policy_id)}</div>`).join('')
+        : '<span class="note">policy unica</span>'}</td>
+      <td>${e.fail_closed_turn ? chip('fail-closed', 'warn') : '<span class="note">per richiesta</span>'}</td>
+      <td>${e.enabled ? chip('attivo', 'pass') : chip('disattivo', 'neutral')}</td>
+      <td><button class="ghost" data-int="${esc(e.endpoint_id)}">Integrazione</button>
+          <button class="ghost" data-edit="${esc(e.endpoint_id)}">Modifica</button></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  $('list').querySelectorAll('[data-int]').forEach((b) => {
+    b.onclick = () => showIntegration(endpoints.find((e) => e.endpoint_id === b.dataset.int));
+  });
+  $('list').querySelectorAll('[data-edit]').forEach((b) => {
+    b.onclick = () => fillForm(endpoints.find((e) => e.endpoint_id === b.dataset.edit));
+  });
+}
+
+function showIntegration(e) {
+  const url = e.gateway_url;
+  const model = e.model_allowlist[0] || 'gpt-4o-mini';
+  $('integration').innerHTML = `
+    <h2 style="font-size:14px">1. Applicazione Python con il client OpenAI</h2>
+    <p class="note">Nessuna modifica al codice: il client legge questa variabile da solo quando
+      <span class="mono">base_url</span> non &egrave; passato esplicitamente.</p>
+    <pre class="mono" style="background:var(--surface-2);padding:11px;border-radius:7px;overflow-x:auto">export OPENAI_BASE_URL=${esc(url)}</pre>
+
+    <h2 style="font-size:14px;margin-top:16px">2. Se il client &egrave; costruito a mano</h2>
+    <pre class="mono" style="background:var(--surface-2);padding:11px;border-radius:7px;overflow-x:auto">client = OpenAI(
+    base_url="${esc(url)}",
+    api_key=OPENAI_API_KEY,   # resta la vostra: non la conserviamo
+)</pre>
+
+    <h2 style="font-size:14px;margin-top:16px">3. Verifica</h2>
+    <pre class="mono" style="background:var(--surface-2);padding:11px;border-radius:7px;overflow-x:auto;white-space:pre-wrap">curl ${esc(url)}/chat/completions \\
+  -H "Authorization: Bearer $OPENAI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"${esc(model)}","messages":[{"role":"user","content":"ciao"}]}'</pre>
+
+    ${(e.subagents || []).length ? `<h2 style="font-size:14px;margin-top:16px">Policy per sottoagente</h2>
+      <p class="note">L&rsquo;agente viene riconosciuto dal proprio prompt di sistema: l&rsquo;applicazione
+      non va modificata.</p>
+      <table><thead><tr><th>Agente</th><th>Riconosciuto da</th><th>Policy</th></tr></thead><tbody>
+      ${e.subagents.map((sa) => `<tr><td class="mono">${esc(sa.name)}</td>
+        <td class="note">${esc((sa.system_prompt_contains || []).join(' &middot; ') || sa.model || 'hash del prompt')}</td>
+        <td class="mono">${esc(sa.policy_id)}</td></tr>`).join('')}
+      </tbody></table>` : ''}
+
+    ${e.fail_closed_turn ? `<p class="note" style="margin-top:14px"><b>Sessione fail-closed attiva.</b>
+      Dopo un blocco, nessuna ulteriore chiamata della stessa sessione raggiunge il modello.
+      Per raggruppare le chiamate di una conversazione, l&rsquo;applicazione pu&ograve; inviare
+      l&rsquo;intestazione <span class="mono">X-Testudo-Session</span>; in sua assenza si usa il
+      campo <span class="mono">user</span> della richiesta, e come ultima risorsa
+      l&rsquo;identificativo dell&rsquo;endpoint.</p>` : ''}
+
+    <p class="note" style="margin-top:14px"><b>Cosa cambia per l&rsquo;applicazione:</b> nulla nel percorso
+    nominale. Quando una regola blocca, la risposta arriva con
+    <span class="mono">finish_reason: "content_filter"</span> &mdash; la stessa convenzione che OpenAI usa
+    per i propri filtri, quindi gi&agrave; gestita dal codice esistente. Le intestazioni
+    <span class="mono">X-Testudo-*</span> consentono di correlare la risposta con il registro di audit.</p>`;
+}
+
+function fillForm(e) {
+  $('e-id').value = e.endpoint_id;
+  $('e-name').value = e.display_name;
+  $('e-desc').value = e.description || '';
+  $('e-provider').value = e.provider;
+  $('e-workspace').value = e.workspace_id || '';
+  $('e-url').value = e.upstream_base_url;
+  $('e-apiversion').value = e.api_version || '';
+  $('e-auth').value = e.upstream_auth;
+  $('e-authenv').value = e.upstream_auth_env || '';
+  $('e-models').value = (e.model_allowlist || []).join(', ');
+  $('e-modelmap').value = Object.entries(e.model_map || {}).map(([k, v]) => `${k}=${v}`).join(', ');
+  $('e-policy').value = e.policy_id;
+  $('e-env').value = e.environment;
+  $('e-onblock').value = e.on_block;
+  $('e-enabled').checked = e.enabled !== false;
+  $('e-failclosed').checked = !!e.fail_closed_turn;
+  subagents = subagentsFromEndpoint(e);
+  renderSubagents();
+  syncForm();
+}
+
+function syncForm() {
+  $('e-azure-row').style.display = $('e-provider').value === 'azure_openai' ? 'flex' : 'none';
+  $('e-authenv').style.display = $('e-auth').value === 'static_env' ? 'block' : 'none';
+}
+
+async function save() {
+  $('e-status').textContent = 'Salvataggio...';
+  const models = $('e-models').value.split(',').map((x) => x.trim()).filter(Boolean);
+  const mappa = {};
+  $('e-modelmap').value.split(',').map((x) => x.trim()).filter(Boolean).forEach((coppia) => {
+    const [da, a] = coppia.split('=').map((x) => (x || '').trim());
+    if (da && a) mappa[da] = a;
+  });
+  try {
+    const r = await api('/v1/endpoints', { method: 'PUT', body: JSON.stringify({
+      endpoint_id: $('e-id').value.trim(),
+      display_name: $('e-name').value.trim() || $('e-id').value.trim(),
+      description: $('e-desc').value.trim() || null,
+      workspace_id: $('e-workspace').value.trim() || 'ws-default',
+      provider: $('e-provider').value,
+      upstream_base_url: $('e-url').value.trim(),
+      api_version: $('e-apiversion').value.trim() || null,
+      upstream_auth: $('e-auth').value,
+      upstream_auth_env: $('e-authenv').value.trim() || null,
+      model_allowlist: models,
+      model_map: mappa,
+      policy_id: $('e-policy').value,
+      environment: $('e-env').value,
+      on_block: $('e-onblock').value,
+      enabled: $('e-enabled').checked,
+      fail_closed_turn: $('e-failclosed').checked,
+      subagents: subagentsToPayload(),
+    }) });
+    $('e-status').textContent = r.updated ? 'Endpoint aggiornato.' : 'Endpoint creato.';
+    await load();
+    showIntegration(r);
+  } catch (err) { $('e-status').textContent = 'Errore: ' + err.message; }
+}
+
+$('e-provider').onchange = syncForm;
+$('e-auth').onchange = syncForm;
+$('e-save').onclick = save;
+$('e-add-sub').onclick = () => {
+  subagents.push({ name: '', policy_id: (policies[0] || {}).policy_id || '',
+                   criterio: 'system_prompt_contains', valore: '', starts_turn: false });
+  renderSubagents();
+};
+$('e-clear').onclick = () => {
+  ['e-id', 'e-name', 'e-desc', 'e-workspace', 'e-url', 'e-apiversion', 'e-authenv',
+   'e-models', 'e-modelmap'].forEach((id) => { $(id).value = ''; });
+  subagents = [];
+  renderSubagents();
+  $('e-status').textContent = '';
+};
+
+syncForm();
+renderSubagents();
+load().catch((e) => { $('list').innerHTML = `<p class="empty">Errore: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

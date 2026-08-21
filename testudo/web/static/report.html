@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testudo — Reportistica</title>
+<link rel="stylesheet" href="/ui/testudo.css">
+</head>
+<body>
+<header>
+  <div class="brand">Testudo<span>guardrail per applicazioni LLM</span></div>
+  <nav>
+    <a href="/ui/prompt.html" data-nav="prompt">Prova prompt</a>
+    <a href="/ui/output.html" data-nav="output">Prova risposte</a>
+    <a href="/ui/endpoints.html" data-nav="endpoints">Endpoint</a>
+    <a href="/ui/policy.html" data-nav="policy">Policy e regole</a>
+    <a href="/ui/report.html" data-nav="report">Reportistica</a>
+  </nav>
+</header>
+<main>
+  <div class="row" style="justify-content:space-between;margin-bottom:16px">
+    <div>
+      <div style="font-size:19px;font-weight:640">Reportistica di conformita'</div>
+      <div class="note" id="period">—</div>
+    </div>
+    <div class="row">
+      <button class="ghost" id="refresh">Aggiorna</button>
+      <button id="export">Esporta per audit</button>
+    </div>
+  </div>
+
+  <div class="kpi" id="kpi"></div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>Integrita' del registro di audit</h2>
+    <p class="hint">La catena di hash lega ogni evento al precedente. Rende una manomissione
+      rilevabile: l'immutabilita' forte richiederebbe storage WORM o notarizzazione esterna.</p>
+    <div id="chain"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Violazioni per severita'</h2>
+      <div id="severity"></div>
+    </div>
+    <div class="card">
+      <h2>Violazioni per regola</h2>
+      <div id="rules"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Prestazioni per validator</h2>
+    <p class="hint">Latenza e tasso di violazione per validator. Sono i numeri che alimentano
+      lo SLA sul catalogo: dichiarati solo se misurati.</p>
+    <div id="validators"></div>
+  </div>
+
+  <div class="card">
+    <h2>Registro delle rilevazioni</h2>
+    <p class="hint">Si parte dalla tipologia: fare clic su una voce per vedere gli eventi corrispondenti,
+      con orario, endpoint di provenienza, policy applicata e provenance completa.</p>
+
+    <div class="row" style="margin-top:0">
+      <select id="f-hours" style="flex:0 0 190px">
+        <option value="">Tutto lo storico</option>
+        <option value="1">Ultima ora</option>
+        <option value="24">Ultime 24 ore</option>
+        <option value="168">Ultimi 7 giorni</option>
+      </select>
+      <button class="ghost" id="f-reset">Azzera filtri</button>
+      <span class="note" id="f-active"></span>
+    </div>
+
+    <div id="facets" style="margin-top:14px"></div>
+    <div id="results" style="margin-top:16px"></div>
+  </div>
+
+  <div class="card" id="detail-card" style="display:none">
+    <h2>Dettaglio dell&rsquo;evento</h2>
+    <p class="hint">&Egrave; la schermata che si mostra a un ispettore: quale regola, quale validator,
+      quale versione del modello, quale hash dei pesi.</p>
+    <div id="detail"></div>
+  </div>
+
+  <div class="card">
+    <h2>Catalogo validator</h2>
+    <p class="hint">Un benchmark senza il dataset su cui e' misurato non e' verificabile: viene
+      mostrato come «non misurato», mai stimato.</p>
+    <div id="catalog"></div>
+  </div>
+</main>
+<script src="/ui/testudo.js"></script>
+<script>
+document.querySelector('[data-nav=report]').classList.add('active');
+const $ = (id) => document.getElementById(id);
+
+async function load() {
+  const [rep, cat, audit] = await Promise.all([
+    api('/v1/reports/compliance'), api('/v1/catalog/validators'), api('/v1/audit/events?limit=1'),
+  ]);
+
+  $('period').textContent = rep.period_start
+    ? `Periodo ${rep.period_start.slice(0, 19).replace('T', ' ')} — ${rep.period_end.slice(0, 19).replace('T', ' ')} · tenant ${rep.tenant_id}`
+    : 'Nessuna decisione registrata.';
+
+  $('kpi').innerHTML = [
+    ['Valutazioni', rep.total_decisions],
+    ['Violazioni', rep.total_violations],
+    ['Bloccate', rep.blocked],
+    ['Eventi di audit', audit.total],
+    ['Validator attivi', cat.total],
+    ['Pronti per air-gap', `${cat.air_gap_ready}/${cat.total}`],
+  ].map(([k, v]) => `<div class="box"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('');
+
+  $('chain').innerHTML = rep.chain_verified
+    ? `${chip('catena verificata', 'pass')} <span class="note">${audit.total} eventi collegati, nessuna incoerenza.</span>`
+    : `${chip('catena NON verificata', 'fail')} <span class="note">${esc(audit.chain_error || '')}</span>`;
+
+  const sev = Object.entries(rep.by_severity);
+  const maxSev = Math.max(1, ...sev.map(([, v]) => v));
+  $('severity').innerHTML = sev.length
+    ? sev.map(([k, v]) => `<div style="margin-bottom:10px">
+        <div class="row" style="justify-content:space-between;margin:0">
+          ${chip(k, k === 'critical' ? 'critical' : k === 'high' ? 'fail' : k === 'medium' ? 'warn' : 'neutral')}
+          <span class="mono">${v}</span></div>
+        <div class="bar"><i style="width:${(v / maxSev * 100).toFixed(0)}%"></i></div></div>`).join('')
+    : '<p class="empty">Nessuna violazione registrata.</p>';
+
+  const rules = Object.entries(rep.by_rule).sort((a, b) => b[1] - a[1]);
+  $('rules').innerHTML = rules.length
+    ? `<table><thead><tr><th>Regola</th><th class="num">Violazioni</th></tr></thead><tbody>
+        ${rules.map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="num">${v}</td></tr>`).join('')}
+       </tbody></table>`
+    : '<p class="empty">Nessuna violazione registrata.</p>';
+
+  $('validators').innerHTML = rep.validators.length
+    ? `<table><thead><tr><th>Validator</th><th class="num">Valutazioni</th><th class="num">Violazioni</th>
+        <th class="num">Errori</th><th class="num">Media ms</th><th class="num">p95 ms</th><th class="num">Tasso</th></tr></thead>
+       <tbody>${rep.validators.map(v => `<tr>
+        <td class="mono">${esc(v.validator_id)}</td>
+        <td class="num">${v.evaluations}</td><td class="num">${v.violations}</td><td class="num">${v.errors}</td>
+        <td class="num">${v.avg_latency_ms}</td><td class="num">${v.p95_latency_ms}</td>
+        <td class="num">${(v.violation_rate * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`
+    : '<p class="empty">Nessun dato: eseguire prima qualche valutazione.</p>';
+
+  $('catalog').innerHTML = `<table><thead><tr><th>Validator</th><th>Direzioni</th><th>Origine</th>
+      <th>Air-gap</th><th>Benchmark</th></tr></thead><tbody>
+    ${cat.validators.map(v => {
+      const custom = !v.validator_id.startsWith('testudo.');
+      return `<tr>
+        <td class="mono">${esc(v.validator_id)}<div class="note">${esc(v.display_name)}</div></td>
+        <td>${v.directions.map(d => chip(d, 'neutral')).join(' ')}</td>
+        <td>${chip(custom ? 'regola del cliente' : (v.model_ref ? 'modello' : 'deterministico'),
+                    custom ? 'warn' : 'neutral')}</td>
+        <td>${v.air_gap_ready ? chip('si', 'pass') : chip('no', 'fail')}</td>
+        <td>${v.benchmark.dataset
+              ? esc(v.benchmark.precision) + ' / ' + esc(v.benchmark.recall)
+              : '<span class="note">non misurato</span>'}</td></tr>`;
+    }).join('')}</tbody></table>
+    <p class="note" style="margin-top:10px">Nessun validator basato su modello e' attivo: l'ingest dei pesi
+    e' subordinato alla verifica di licenza e provenienza. L'assenza e' dichiarata, non nascosta.</p>`;
+}
+
+// ---------------------------------------------------------------------------
+// Registro: sintesi cliccabile -> ricerca filtrata -> dettaglio dell'evento
+// ---------------------------------------------------------------------------
+
+const FACET_GROUPS = [
+  ['finding_kinds', 'finding_kind', 'Tipologia di rilevazione'],
+  ['rules', 'rule_id', 'Regola'],
+  ['validators', 'validator_id', 'Validator'],
+  ['endpoints', 'endpoint_id', 'Endpoint'],
+  ['severities', 'severity', 'Severita\''],
+  ['directions', 'direction', 'Direzione'],
+  ['event_types', 'event_type', 'Tipo di evento'],
+];
+
+let filters = {};
+
+function filterQuery(extra = {}) {
+  const params = new URLSearchParams();
+  Object.entries({ ...filters, ...extra }).forEach(([k, v]) => { if (v) params.set(k, v); });
+  return params.toString();
+}
+
+async function loadFacets() {
+  const hours = $('f-hours').value;
+  const data = await api(`/v1/audit/facets${hours ? `?hours=${hours}` : ''}`);
+  $('facets').innerHTML = FACET_GROUPS.map(([key, param, label]) => {
+    const items = data[key] || [];
+    if (!items.length) return '';
+    return `<div style="margin-bottom:12px">
+      <div class="note" style="margin-bottom:5px">${esc(label)}</div>
+      <div class="row" style="margin-top:0;gap:6px">${items.slice(0, 12).map((it) => {
+        const active = filters[param] === it.value;
+        return `<button class="scenario" data-p="${esc(param)}" data-v="${esc(it.value)}"
+          style="${active ? 'border-color:var(--accent);color:var(--accent);font-weight:600' : ''}">
+          ${esc(it.value)} <span class="note">${it.count}</span></button>`;
+      }).join('')}</div></div>`;
+  }).join('');
+
+  $('facets').querySelectorAll('button[data-p]').forEach((b) => {
+    b.onclick = () => {
+      const p = b.dataset.p;
+      filters[p] = filters[p] === b.dataset.v ? undefined : b.dataset.v;
+      loadFacets(); loadResults();
+    };
+  });
+}
+
+async function loadResults() {
+  const hours = $('f-hours').value;
+  const active = Object.entries(filters).filter(([, v]) => v);
+  $('f-active').textContent = active.length
+    ? 'Filtri attivi: ' + active.map(([k, v]) => `${k}=${v}`).join(', ')
+    : 'Nessun filtro attivo.';
+
+  const data = await api(`/v1/audit/search?${filterQuery({ hours, limit: 50 })}`);
+  if (!data.events.length) {
+    $('results').innerHTML = '<p class="empty">Nessun evento corrispondente ai filtri.</p>';
+    return;
+  }
+  $('results').innerHTML = `
+    <div class="note" style="margin-bottom:8px">${data.total} eventi corrispondenti&nbsp;&middot;&nbsp;
+      mostrati i ${Math.min(data.events.length, data.total)} piu' recenti</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Orario</th><th>Endpoint</th><th>Policy</th><th>Regola</th>
+        <th>Direzione</th><th>Esito</th><th>Severita'</th><th>Azione</th><th>Tipologie</th><th>ms</th></tr></thead>
+      <tbody>${data.events.map((e) => {
+        const kind = e.outcome === 'pass' ? 'pass' : e.outcome === 'error' ? 'error'
+          : (e.severity === 'critical' ? 'critical' : e.outcome === 'warn' ? 'warn' : 'fail');
+        return `<tr style="cursor:pointer" data-ev="${esc(e.event_id)}">
+          <td class="mono">${esc(e.occurred_at.slice(0, 19).replace('T', ' '))}</td>
+          <td class="mono">${esc(e.endpoint_id || '—')}</td>
+          <td class="mono">${esc(e.policy || '—')}</td>
+          <td class="mono">${esc(e.rule_id || e.event_type)}</td>
+          <td>${e.direction ? chip(e.direction, 'neutral') : '<span class="note">—</span>'}</td>
+          <td>${e.outcome ? chip(e.outcome, kind) : '<span class="note">—</span>'}</td>
+          <td>${e.severity ? chip(e.severity, kind) : '<span class="note">—</span>'}</td>
+          <td>${e.action ? chip(e.action, 'neutral') : '<span class="note">—</span>'}</td>
+          <td class="mono">${esc((e.finding_kinds || []).join(', ') || '—')}</td>
+          <td class="num">${e.latency_ms != null ? e.latency_ms.toFixed(2) : '—'}</td>
+        </tr>`;
+      }).join('')}</tbody></table></div>`;
+
+  $('results').querySelectorAll('tr[data-ev]').forEach((tr) => {
+    tr.onclick = () => showDetail(tr.dataset.ev);
+  });
+}
+
+async function showDetail(eventId) {
+  const d = await api(`/v1/audit/events/${encodeURIComponent(eventId)}`);
+  const p = d.provenance_readable || {};
+  const rows = (label, value) => value == null || value === ''
+    ? '' : `<tr><td class="note">${esc(label)}</td><td class="mono">${esc(value)}</td></tr>`;
+
+  $('detail-card').style.display = 'block';
+  $('detail').innerHTML = `
+    <div class="grid">
+      <div>
+        <h2 style="font-size:14px">Decisione</h2>
+        <table>
+          ${rows('Evento', d.event_id)}
+          ${rows('Orario', (d.occurred_at || '').slice(0, 19).replace('T', ' '))}
+          ${rows('Tipo', d.event_type)}
+          ${rows('Endpoint', d.endpoint_id)}
+          ${rows('Direzione', d.direction)}
+          ${rows('Policy', d.policy_id ? `${d.policy_id} v${d.policy_version}` : null)}
+          ${rows('Regola', d.rule_id)}
+          ${rows('Esito', d.outcome)}
+          ${rows('Severita\'', d.severity)}
+          ${rows('Attore', d.actor)}
+          ${rows('Hash del contenuto', d.payload_sha256)}
+        </table>
+        ${d.explanation ? `<p class="note" style="margin-top:10px"><b>Spiegazione:</b> ${esc(d.explanation)}</p>` : ''}
+      </div>
+      <div>
+        <h2 style="font-size:14px">Provenance</h2>
+        <table>
+          ${rows('Validator', p.validator)}
+          ${rows('Versione validator', p.validator_version)}
+          ${rows('Motore', p.engine)}
+          ${rows('Versione motore', p.engine_version)}
+          ${rows('Modello', p.model)}
+          ${rows('Versione modello', p.model_version)}
+          ${rows('Hash dei pesi', p.model_weights_sha256)}
+          ${rows('Licenza dei pesi', p.model_license)}
+          ${rows('Hash della definizione', p.definition_sha256)}
+          ${rows('Latenza (ms)', p.latency_ms != null ? p.latency_ms.toFixed(3) : null)}
+        </table>
+        <h2 style="font-size:14px;margin-top:14px">Integrita'</h2>
+        <table>
+          ${rows('Hash evento', (d.integrity || {}).event_hash)}
+          ${rows('Hash precedente', (d.integrity || {}).prev_hash)}
+        </table>
+      </div>
+    </div>
+    ${(d.findings || []).length ? `<h2 style="font-size:14px;margin-top:14px">Rilevamenti</h2>
+      <table><thead><tr><th>Tipologia</th><th>Posizione</th><th>Campione mascherato</th><th>Punteggio</th></tr></thead>
+      <tbody>${d.findings.map((f) => `<tr>
+        <td class="mono">${esc(f.kind)}</td>
+        <td class="mono">${f.start != null ? `${f.start}–${f.end}` : '—'}</td>
+        <td class="mono">${esc(f.redacted_sample || '—')}</td>
+        <td class="num">${f.score != null ? f.score : '—'}</td></tr>`).join('')}</tbody></table>
+      <p class="note" style="margin-top:8px">I campioni sono mascherati dal validator: il registro non
+      contiene mai il valore in chiaro.</p>` : ''}`;
+  $('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('f-hours').onchange = () => { loadFacets(); loadResults(); };
+$('f-reset').onclick = () => { filters = {}; loadFacets(); loadResults(); };
+
+$('refresh').onclick = () => { load(); loadFacets(); loadResults(); };
+$('export').onclick = async () => {
+  const audit = await api('/v1/audit/events?limit=10000');
+  const blob = new Blob([JSON.stringify(audit, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'testudo-audit-export.json';
+  a.click();
+};
+load().catch(e => $('kpi').innerHTML = '<p class="empty">Errore: ' + esc(e.message) + '</p>');
+loadFacets().catch(e => $('facets').innerHTML = '<p class="empty">Errore: ' + esc(e.message) + '</p>');
+loadResults().catch(e => $('results').innerHTML = '<p class="empty">Errore: ' + esc(e.message) + '</p>');
+</script>
+</body>
+</html>

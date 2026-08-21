@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testudo — Prova prompt</title>
+<link rel="stylesheet" href="/ui/testudo.css">
+</head>
+<body>
+<header>
+  <div class="brand">Testudo<span>guardrail per applicazioni LLM</span></div>
+  <nav>
+    <a href="/ui/prompt.html" data-nav="prompt">Prova prompt</a>
+    <a href="/ui/output.html" data-nav="output">Prova risposte</a>
+    <a href="/ui/endpoints.html" data-nav="endpoints">Endpoint</a>
+    <a href="/ui/policy.html" data-nav="policy">Policy e regole</a>
+    <a href="/ui/report.html" data-nav="report">Reportistica</a>
+  </nav>
+</header>
+<main>
+  <div class="card">
+    <h2>Conversazione di prova</h2>
+    <p class="hint">Percorso completo: prompt &rarr; guardrail di input &rarr; modello &rarr; guardrail di output.
+      Il modello e' fittizio e deterministico: serve a esercitare i controlli, non a valutare la qualita' delle risposte.</p>
+    <textarea id="prompt" placeholder="Scrivi il prompt da verificare..."></textarea>
+    <div class="row">
+      <button id="send">Invia</button>
+      <button class="ghost" id="clear">Pulisci</button>
+      <span class="note" id="status"></span>
+    </div>
+    <div class="row" id="scenarios"></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Conversazione</h2>
+        <div id="chat"><p class="empty">Nessun messaggio.</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Guardrail di input</h2>
+        <p class="hint">Cosa e' stato valutato prima che il prompt raggiungesse il modello.</p>
+        <div id="inbound"><p class="empty">In attesa.</p></div>
+      </div>
+      <div class="card">
+        <h2>Guardrail di output</h2>
+        <p class="hint">Alcuni rischi si materializzano solo nella risposta: l'esfiltrazione via URL non e' rilevabile sull'input.</p>
+        <div id="outbound"><p class="empty">In attesa.</p></div>
+      </div>
+      <div class="card">
+        <h2>Provenance</h2>
+        <p class="hint">Cio' che rende il verdetto auditabile. Un verdetto senza provenance non e' difendibile.</p>
+        <div id="prov"><p class="empty">In attesa.</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/ui/testudo.js"></script>
+<script>
+document.querySelector('[data-nav=prompt]').classList.add('active');
+const $ = (id) => document.getElementById(id);
+
+api('/v1/simulate/scenarios').then(d => {
+  $('scenarios').innerHTML = d.scenarios.map((s, i) =>
+    `<button class="scenario" data-i="${i}">${esc(s.label)}</button>`).join('');
+  $('scenarios').querySelectorAll('button').forEach(b =>
+    b.onclick = () => { $('prompt').value = d.scenarios[b.dataset.i].prompt; send(); });
+});
+
+async function send() {
+  const prompt = $('prompt').value.trim();
+  if (!prompt) return;
+  $('status').textContent = 'Valutazione in corso...';
+  try {
+    const r = await api('/v1/simulate/chat', { method: 'POST', body: JSON.stringify({ prompt }) });
+    render(prompt, r);
+    $('status').textContent = '';
+  } catch (e) { $('status').textContent = 'Errore: ' + e.message; }
+}
+
+function render(prompt, r) {
+  let chat = `<div class="bubble user"><div class="label">Utente</div><pre>${esc(prompt)}</pre></div>`;
+
+  if (r.blocked_at === 'input') {
+    chat += `<div class="bubble blocked"><div class="label">Bloccato prima del modello</div>${esc(r.final_answer)}</div>`;
+  } else {
+    if (r.inbound.redacted) {
+      chat += `<div class="bubble model"><div class="label">Prompt effettivamente inviato al modello (redatto)</div>
+        <pre>${esc(r.prompt_sent_to_model)}</pre></div>`;
+    }
+    chat += `<div class="bubble ${r.blocked_at === 'output' ? 'blocked' : 'model'}">
+      <div class="label">${r.blocked_at === 'output' ? 'Risposta trattenuta' : 'Assistente'}</div>
+      <pre>${esc(r.final_answer)}</pre></div>`;
+    if (r.blocked_at === 'output') {
+      chat += `<details><summary>Risposta originale del modello (trattenuta)</summary>
+        <div class="bubble model"><pre>${esc(r.completion)}</pre></div></details>`;
+    }
+  }
+  $('chat').innerHTML = chat;
+
+  $('inbound').innerHTML = outcomesTable(r.inbound.rule_outcomes);
+  $('outbound').innerHTML = r.outbound
+    ? outcomesTable(r.outbound.rule_outcomes)
+    : `<p class="empty">Il modello non &egrave; stato chiamato: il prompt &egrave; stato bloccato in ingresso.</p>`;
+  const all = [...(r.inbound.rule_outcomes || []), ...((r.outbound && r.outbound.rule_outcomes) || [])];
+  $('prov').innerHTML = provenanceBlock(all);
+}
+
+$('send').onclick = send;
+$('clear').onclick = () => { $('prompt').value = ''; $('chat').innerHTML = '<p class="empty">Nessun messaggio.</p>'; };
+$('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); });
+</script>
+</body>
+</html>

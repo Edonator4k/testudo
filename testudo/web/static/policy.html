@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testudo — Policy e regole</title>
+<link rel="stylesheet" href="/ui/testudo.css">
+</head>
+<body>
+<header>
+  <div class="brand">Testudo<span>guardrail per applicazioni LLM</span></div>
+  <nav>
+    <a href="/ui/prompt.html" data-nav="prompt">Prova prompt</a>
+    <a href="/ui/output.html" data-nav="output">Prova risposte</a>
+    <a href="/ui/endpoints.html" data-nav="endpoints">Endpoint</a>
+    <a href="/ui/policy.html" data-nav="policy">Policy e regole</a>
+    <a href="/ui/report.html" data-nav="report">Reportistica</a>
+  </nav>
+</header>
+<main>
+
+  <div class="card">
+    <h2>Versioni della policy</h2>
+    <p class="hint">Le versioni sono immutabili: modificare le regole crea una nuova versione in bozza,
+      attiva in DEV. Da li' segue il percorso di promozione controllata, con approvatore distinto per la produzione.
+      &Egrave; il presupposto del rollback e dell&rsquo;auditabilit&agrave;.</p>
+    <div id="versions"></div>
+  </div>
+
+  <div class="card">
+    <h2>Regole della versione <span id="editing-version" class="mono"></span></h2>
+    <p class="hint">L&rsquo;azione determina cosa succede quando la regola scatta. La severit&agrave; &egrave; decisa
+      qui, dall&rsquo;organizzazione, non dal validator: lo stesso rilevamento pu&ograve; essere critico per
+      un&rsquo;area e informativo per un&rsquo;altra.</p>
+    <div class="row" style="margin-top:0">
+      <input id="p-name" placeholder="Nome della policy" style="flex:1;min-width:220px">
+      <input id="p-desc" placeholder="Descrizione" style="flex:2;min-width:260px">
+    </div>
+    <div id="rules"></div>
+    <div class="row">
+      <input id="note" placeholder="Nota di modifica (obbligatoria): cosa cambia e perch&eacute;" style="flex:1;min-width:280px">
+      <button id="save">Crea nuova versione</button>
+      <button class="ghost" id="reload">Annulla modifiche</button>
+      <span class="note" id="save-status"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Aggiungi una regola alla policy</h2>
+    <div class="row">
+      <select id="add-validator" style="flex:2;min-width:260px"></select>
+      <select id="add-action" style="flex:1"></select>
+      <select id="add-severity" style="flex:1"></select>
+      <button class="ghost" id="add-rule">Aggiungi</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Validator definiti dall&rsquo;organizzazione</h2>
+    <p class="hint">Regole proprie, senza scrivere codice. Vengono eseguite dal nostro motore su un
+      motore di espressioni a tempo lineare: nessun codice dell&rsquo;organizzazione gira nel nostro processo.</p>
+    <div id="custom"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Crea o modifica un validator</h2>
+      <div class="row" style="margin-top:0">
+        <input id="v-id" placeholder="identificativo, es. banca-demo.codici_interni" style="flex:1;min-width:240px">
+      </div>
+      <div class="row">
+        <input id="v-name" placeholder="Nome mostrato nei report" style="flex:1;min-width:240px">
+      </div>
+      <div class="row">
+        <select id="v-kind" style="flex:1">
+          <option value="terms">Elenco di termini</option>
+          <option value="format">Maschera di formato</option>
+          <option value="pattern">Espressione regolare</option>
+        </select>
+        <select id="v-sev" style="flex:1">
+          <option value="low">Bassa</option>
+          <option value="medium" selected>Media</option>
+          <option value="high">Alta</option>
+          <option value="critical">Critica</option>
+        </select>
+        <label class="note"><input type="checkbox" id="v-word" checked style="width:auto"> parola intera</label>
+      </div>
+      <div id="v-body"></div>
+      <div class="row"><input id="v-kindlabel" placeholder="Etichetta del rilevamento, es. CODICE_INTERNO" style="flex:1"></div>
+      <textarea id="v-match" placeholder="Esempi che DEVONO essere intercettati (uno per riga)" style="min-height:60px"></textarea>
+      <textarea id="v-nomatch" placeholder="Esempi che NON devono esserlo (uno per riga)" style="min-height:60px;margin-top:8px"></textarea>
+      <textarea id="v-sample" placeholder="Testo libero su cui provare la regola" style="min-height:52px;margin-top:8px"></textarea>
+      <div class="row">
+        <button class="ghost" id="v-preview">Prova</button>
+        <button id="v-save" disabled>Salva</button>
+        <span class="note" id="v-status"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Esito della prova</h2>
+      <p class="hint">Una regola che non supera i propri esempi non viene salvata: si scrivono gli esempi,
+        non si ragiona sull&rsquo;espressione.</p>
+      <div id="v-result"><p class="empty">Nessuna prova eseguita.</p></div>
+    </div>
+  </div>
+
+</main>
+<script src="/ui/testudo.js"></script>
+<script>
+document.querySelector('[data-nav=policy]').classList.add('active');
+const $ = (id) => document.getElementById(id);
+const POLICY = 'pol-dati-personali';
+
+// Le opzioni arrivano dal server: un elenco duplicato nel JavaScript diverge
+// dal dominio alla prima aggiunta, e diverge in silenzio.
+let OPTIONS = { actions: [], severities: [], directions: [], environments: [] };
+let currentRules = [];
+let currentMeta = {};
+let catalog = [];
+
+const optionList = (items, selected) => items.map((o) =>
+  `<option value="${esc(o.value)}" ${o.value === selected ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
+
+const labelOf = (group, value) => (OPTIONS[group].find((o) => o.value === value) || {}).label || value;
+
+function sevKind(s) {
+  return s === 'critical' ? 'critical' : s === 'high' ? 'fail' : s === 'medium' ? 'warn' : 'neutral';
+}
+
+async function loadVersions() {
+  const data = await api(`/v1/policies/${POLICY}/versions`);
+  const rows = data.versions.map((v) => {
+    const envs = v.environments.map((e) => chip(e, e === 'prod' ? 'fail' : 'neutral')).join(' ') || '<span class="note">nessun ambiente</span>';
+    return `<tr>
+      <td class="mono">v${v.version}</td>
+      <td>${chip(v.status, v.status === 'active' ? 'pass' : 'neutral')}</td>
+      <td>${envs}</td>
+      <td>${esc(v.change_note || '—')}<div class="note">${esc(v.created_by)}</div></td>
+      <td class="num">${v.rules}</td>
+      <td><button class="ghost" data-v="${v.version}">Apri</button></td>
+    </tr>`;
+  }).join('');
+  $('versions').innerHTML = `<table>
+    <thead><tr><th>Versione</th><th>Stato</th><th>Ambienti</th><th>Nota di modifica</th><th class="num">Regole</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+  $('versions').querySelectorAll('button[data-v]').forEach((b) => {
+    b.onclick = () => loadVersion(Number(b.dataset.v));
+  });
+  return data;
+}
+
+async function loadVersion(version) {
+  const data = await api(`/v1/policies/${POLICY}/versions/${version}`);
+  $('editing-version').textContent = `v${version}`;
+  currentRules = data.rules;
+  currentMeta = data;
+  $('p-name').value = data.display_name || '';
+  $('p-desc').value = data.description || '';
+  renderRules();
+}
+
+function renderRules() {
+  if (!currentRules.length) {
+    $('rules').innerHTML = '<p class="empty">Nessuna regola in questa versione.</p>';
+    return;
+  }
+
+  const rows = currentRules.map((r, i) => {
+    const spec = catalog.find((v) => v.validator_id === r.validator_id);
+    // Le direzioni offerte sono solo quelle che il validator dichiara di
+    // supportare: proporne altre creerebbe regole che non scattano mai.
+    const ammesse = spec ? spec.directions : OPTIONS.directions.map((d) => d.value);
+    const direzioni = OPTIONS.directions.map((d) => {
+      const supportata = ammesse.includes(d.value);
+      const attiva = r.directions.includes(d.value);
+      return `<label class="note" style="display:block;white-space:nowrap;${supportata ? '' : 'opacity:.35'}"
+        title="${esc(d.hint || '')}">
+        <input type="checkbox" data-i="${i}" data-dir="${esc(d.value)}" style="width:auto"
+          ${attiva ? 'checked' : ''} ${supportata ? '' : 'disabled'}> ${esc(d.label)}</label>`;
+    }).join('');
+
+    return `<tr>
+      <td><input type="checkbox" data-i="${i}" data-f="enabled" ${r.enabled ? 'checked' : ''} style="width:auto"></td>
+      <td>
+        <input data-i="${i}" data-f="display_name" value="${esc(r.display_name)}" style="min-width:190px">
+        <div class="note mono" style="margin-top:3px">${esc(r.rule_id)} &rarr; ${esc(r.validator_id)}</div>
+      </td>
+      <td>${direzioni}</td>
+      <td><select data-i="${i}" data-f="action">${optionList(OPTIONS.actions, r.action)}</select></td>
+      <td><select data-i="${i}" data-f="severity">${optionList(OPTIONS.severities, r.severity)}</select></td>
+      <td><input type="number" step="0.05" min="0" max="1" data-i="${i}" data-f="threshold"
+            value="${r.threshold != null ? r.threshold : ''}" placeholder="—" style="width:78px"></td>
+      <td><input data-i="${i}" data-f="rationale" value="${esc(r.rationale || '')}"
+            placeholder="Riferimento normativo" style="min-width:180px"></td>
+      <td><button class="ghost" data-del="${i}">Rimuovi</button></td>
+    </tr>`;
+  }).join('');
+
+  $('rules').innerHTML = `<div style="overflow-x:auto"><table>
+    <thead><tr><th>Attiva</th><th>Regola</th><th>Direzioni</th><th>Azione</th>
+      <th>Severit&agrave;</th><th>Soglia</th><th>Motivazione</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    <p class="note" style="margin-top:8px">La <b>soglia</b> filtra per punteggio del rilevamento: sotto di essa
+    la regola registra soltanto. Le direzioni non supportate dal validator sono disattivate, perch&eacute;
+    produrrebbero regole che non scattano mai.</p>`;
+
+  $('rules').querySelectorAll('[data-f]').forEach((el) => {
+    const applica = () => {
+      const rule = currentRules[Number(el.dataset.i)];
+      const campo = el.dataset.f;
+      if (el.type === 'checkbox') rule[campo] = el.checked;
+      else if (campo === 'threshold') rule[campo] = el.value === '' ? null : Number(el.value);
+      else rule[campo] = el.value;
+    };
+    el.onchange = applica;
+    if (el.tagName === 'INPUT' && el.type === 'text') el.oninput = applica;
+  });
+
+  $('rules').querySelectorAll('[data-dir]').forEach((el) => {
+    el.onchange = () => {
+      const rule = currentRules[Number(el.dataset.i)];
+      const dir = el.dataset.dir;
+      const set = new Set(rule.directions);
+      if (el.checked) set.add(dir); else set.delete(dir);
+      rule.directions = [...set];
+    };
+  });
+
+  $('rules').querySelectorAll('[data-del]').forEach((b) => {
+    b.onclick = () => { currentRules.splice(Number(b.dataset.del), 1); renderRules(); };
+  });
+}
+
+async function loadCatalog() {
+  const [data, options] = await Promise.all([
+    api('/v1/catalog/validators'), api('/v1/catalog/options'),
+  ]);
+  catalog = data.validators;
+  OPTIONS = options;
+  $('add-validator').innerHTML = catalog.map((v) =>
+    `<option value="${esc(v.validator_id)}">${esc(v.display_name)} — ${esc(v.validator_id)}</option>`).join('');
+  $('add-action').innerHTML = optionList(OPTIONS.actions, 'warn');
+  $('add-severity').innerHTML = optionList(OPTIONS.severities, 'medium');
+}
+
+async function loadCustom() {
+  const data = await api('/v1/validators/declarative');
+  if (!data.total) { $('custom').innerHTML = '<p class="empty">Nessun validator definito dall&rsquo;organizzazione.</p>'; return; }
+  const rows = data.rules.map((r) => `<tr>
+    <td class="mono">${esc(r.rule_id)}<div class="note">${esc(r.display_name)}</div></td>
+    <td>${chip(r.kind, 'neutral')}</td>
+    <td class="mono">${esc((r.terms || []).join(', ') || r.format_mask || (r.patterns || []).join(', '))}</td>
+    <td>${r.self_test.passed ? chip('esempi verdi', 'pass') : chip('esempi falliti', 'fail')}</td>
+    <td class="mono">${esc(r.definition_sha256.slice(0, 12))}</td>
+    <td><button class="ghost" data-edit="${esc(r.rule_id)}">Modifica</button>
+        <button class="ghost" data-rm="${esc(r.rule_id)}">Elimina</button></td>
+  </tr>`).join('');
+  $('custom').innerHTML = `<table>
+    <thead><tr><th>Regola</th><th>Tipo</th><th>Contenuto</th><th>Auto-verifica</th><th>Hash</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p class="note" style="margin-top:10px">L&rsquo;hash della definizione compare nella provenance di ogni verdetto:
+    consente di verificare, a distanza di anni, quale testo della regola era in vigore al momento di una decisione.</p>`;
+
+  $('custom').querySelectorAll('[data-edit]').forEach((b) => {
+    b.onclick = () => fillEditor(data.rules.find((r) => r.rule_id === b.dataset.edit));
+  });
+  $('custom').querySelectorAll('[data-rm]').forEach((b) => {
+    b.onclick = async () => {
+      try {
+        await api(`/v1/validators/declarative/${encodeURIComponent(b.dataset.rm)}`, { method: 'DELETE' });
+        await refresh();
+      } catch (e) { alert(e.message); }
+    };
+  });
+}
+
+function renderKindBody(kind, rule) {
+  if (kind === 'terms') {
+    $('v-body').innerHTML = `<textarea id="v-terms" placeholder="Un termine per riga">${esc((rule && rule.terms || []).join('\n'))}</textarea>`;
+  } else if (kind === 'format') {
+    $('v-body').innerHTML = `<div class="row"><input id="v-mask" placeholder="Maschera: A=lettera, 9=cifra, *=alfanumerico. Es. AA-9999-999999" value="${esc(rule && rule.format_mask || '')}" style="flex:1"></div>`;
+  } else {
+    $('v-body').innerHTML = `<textarea id="v-pattern" placeholder="Un&rsquo;espressione per riga. Lookahead, lookbehind e backreference non sono ammessi.">${esc((rule && rule.patterns || []).join('\n'))}</textarea>`;
+  }
+}
+
+function fillEditor(rule) {
+  $('v-id').value = rule.rule_id;
+  $('v-name').value = rule.display_name;
+  $('v-kind').value = rule.kind;
+  $('v-sev').value = rule.suggested_severity;
+  $('v-word').checked = rule.whole_word;
+  $('v-kindlabel').value = rule.finding_kind;
+  $('v-match').value = (rule.should_match || []).join('\n');
+  $('v-nomatch').value = (rule.should_not_match || []).join('\n');
+  renderKindBody(rule.kind, rule);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+const lines = (id) => ($(id) ? $(id).value.split('\n').map((s) => s.trim()).filter(Boolean) : []);
+
+function editorPayload() {
+  const kind = $('v-kind').value;
+  return {
+    rule_id: $('v-id').value.trim(),
+    display_name: $('v-name').value.trim() || $('v-id').value.trim(),
+    kind,
+    terms: kind === 'terms' ? lines('v-terms') : [],
+    patterns: kind === 'pattern' ? lines('v-pattern') : [],
+    format_mask: kind === 'format' && $('v-mask') ? $('v-mask').value.trim() : null,
+    whole_word: $('v-word').checked,
+    finding_kind: $('v-kindlabel').value.trim() || 'CUSTOM_RULE',
+    suggested_severity: $('v-sev').value,
+    should_match: lines('v-match'),
+    should_not_match: lines('v-nomatch'),
+  };
+}
+
+async function preview() {
+  $('v-status').textContent = 'Verifica in corso...';
+  $('v-save').disabled = true;
+  try {
+    const sample = encodeURIComponent($('v-sample').value);
+    const r = await api(`/v1/validators/declarative/preview?sample=${sample}`, {
+      method: 'POST', body: JSON.stringify(editorPayload()),
+    });
+    const st = r.self_test;
+    let html = `<div style="margin-bottom:10px">${st.passed ? chip('auto-verifica superata', 'pass') : chip('auto-verifica fallita', 'fail')}
+      <span class="note"> ${esc(st.summary)}</span></div>`;
+    if (st.missed.length) html += `<p class="note"><b>Non intercettati:</b> ${st.missed.map(esc).join(' · ')}</p>`;
+    if (st.false_positives.length) html += `<p class="note"><b>Falsi positivi:</b> ${st.false_positives.map(esc).join(' · ')}</p>`;
+    html += `<p class="note mono">hash definizione: ${esc(r.definition_sha256.slice(0, 24))}...</p>`;
+    if (r.trial) {
+      html += `<h2 style="margin-top:14px">Prova su testo libero</h2>
+        <div style="margin:6px 0">${chip(r.trial.outcome, r.trial.outcome === 'fail' ? 'fail' : 'pass')}</div>
+        <p class="note">${esc(r.trial.explanation)}</p>`;
+      if (r.trial.findings.length) {
+        html += `<table><thead><tr><th>Tipo</th><th>Posizione</th></tr></thead><tbody>${
+          r.trial.findings.map((f) => `<tr><td class="mono">${esc(f.kind)}</td><td class="mono">${f.start}–${f.end}</td></tr>`).join('')
+        }</tbody></table>`;
+      }
+    }
+    $('v-result').innerHTML = html;
+    $('v-save').disabled = !st.passed;
+    $('v-status').textContent = st.passed ? '' : 'Correggere la regola o gli esempi prima di salvare.';
+  } catch (e) {
+    $('v-result').innerHTML = `<div>${chip('regola rifiutata', 'fail')}</div><p class="note">${esc(e.message)}</p>`;
+    $('v-status').textContent = '';
+  }
+}
+
+async function saveValidator() {
+  $('v-status').textContent = 'Salvataggio...';
+  try {
+    const r = await api('/v1/validators/declarative', { method: 'PUT', body: JSON.stringify(editorPayload()) });
+    $('v-status').textContent = r.updated ? 'Regola aggiornata.' : 'Regola creata.';
+    await refresh();
+  } catch (e) { $('v-status').textContent = 'Errore: ' + e.message; }
+}
+
+async function saveVersion() {
+  const note = $('note').value.trim();
+  if (!note) { $('save-status').textContent = 'La nota di modifica è obbligatoria: è ciò che un ispettore legge.'; return; }
+  $('save-status').textContent = 'Creazione in corso...';
+  try {
+    const r = await api(`/v1/policies/${POLICY}/versions`, {
+      method: 'POST', body: JSON.stringify({
+        rules: currentRules, change_note: note,
+        display_name: $('p-name').value.trim() || null,
+        description: $('p-desc').value.trim() || null,
+      }),
+    });
+    $('save-status').textContent = `Creata la versione ${r.version} in bozza, attiva in DEV.`;
+    $('note').value = '';
+    await refresh();
+  } catch (e) { $('save-status').textContent = 'Errore: ' + e.message; }
+}
+
+async function refresh() {
+  const data = await loadVersions();
+  await loadCatalog();
+  await loadCustom();
+  const latest = Math.max(...data.versions.map((v) => v.version));
+  await loadVersion(latest);
+}
+
+$('v-kind').onchange = () => renderKindBody($('v-kind').value, null);
+$('v-preview').onclick = preview;
+$('v-save').onclick = saveValidator;
+$('save').onclick = saveVersion;
+$('reload').onclick = refresh;
+$('add-rule').onclick = () => {
+  const vid = $('add-validator').value;
+  const spec = catalog.find((v) => v.validator_id === vid);
+  currentRules.push({
+    rule_id: 'r-' + vid.split('.').pop().slice(0, 20) + '-' + (currentRules.length + 1),
+    display_name: spec.display_name, validator_id: vid,
+    directions: spec.directions, action: $('add-action').value,
+    severity: $('add-severity').value, enabled: true, threshold: null,
+    rationale: null,
+  });
+  renderRules();
+};
+
+renderKindBody('terms', null);
+refresh().catch((e) => { $('versions').innerHTML = `<p class="empty">Errore: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
