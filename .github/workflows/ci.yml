@@ -1,0 +1,172 @@
+name: CI
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule:
+    # Esecuzione settimanale anche senza commit: serve a intercettare un
+    # RE-LICENSING upstream. Fra i componenti analizzati in Fase 1, Redis,
+    # Elasticsearch e Sentry hanno tutti cambiato licenza DOPO l'adozione di
+    # massa. Vogliamo scoprirlo dal gate, non dal cliente in due diligence.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+
+  test:
+    name: Test e lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  architecture-gate:
+    name: "Gate architetturale: core non importa upstream"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      # Un principio architetturale che nessuno verifica decade al terzo sprint.
+      # Qui si difende la sostituibilita' del motore di validazione, che e' cio'
+      # che ci protegge da un re-licensing o dall'abbandono di un upstream.
+      - run: python tools/import_gate.py
+
+  ui-gate:
+    name: "Gate UI: sintassi e funzionamento delle pagine"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      # Un errore di sintassi in uno script inline non degrada la pagina: la
+      # UCCIDE. Il parser scarta l'intero blocco, nessun gestore di eventi viene
+      # registrato e la pagina resta muta. I test Python non lo vedono, perche'
+      # la pagina continua a essere servita con HTTP 200.
+      - run: python tools/ui_syntax_gate.py
+      # Verifica funzionale senza browser: esegue lo script di ogni pagina sotto
+      # uno stub di DOM e controlla che il rendering produca il contenuto atteso.
+      - run: node scripts/ui_check.mjs
+
+  benchmark:
+    name: "Benchmark dei validator misurati"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[dev]"
+      # I numeri dichiarati nel catalogo sono venduti con uno SLA: vanno
+      # rimisurati a ogni build, non fidati alla memoria di chi li ha scritti.
+      - run: python tools/benchmark_validator.py benchmarks/prompt_injection.json
+      # Il corpus si ricompila a ogni build: verifica meccanicamente le
+      # annotazioni (checksum degli identificativi, coerenza dei negativi) e
+      # ricalcola gli offset. Un'annotazione sbagliata non fa fallire nulla a
+      # valle: produce una metrica falsa, che e' peggio di un errore visibile.
+      - run: python tools/build_corpus.py benchmarks/pii_it
+      - run: python tools/benchmark_pii.py
+
+  license-gate:
+    name: "Gate di licenza (albero transitivo)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      # Installiamo l'ambiente COMPLETO: il gate ispeziona i pacchetti
+      # effettivamente installati, non pyproject.toml. L'albero transitivo e'
+      # dove vive il rischio (caso concreto: python-Levenshtein, GPL-2.0).
+      - run: pip install -e ".[dev,api,compliance]"
+      - name: Verifica allowlist licenze
+        run: python tools/license_gate.py
+      - name: Report completo (artefatto di due diligence)
+        if: always()
+        run: python tools/license_gate.py --report > license-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: license-report
+          path: license-report.txt
+
+  vendor-drift:
+    name: "Registro modifiche upstream (Apache-2.0 §4b)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      # Obbligo Apache-2.0 §4(b): dichiarare le modifiche ai file upstream.
+      # E' l'obbligo che si viola piu' facilmente, con un `sed` fatto in fretta
+      # durante un incidente. Per questo la verifica e' automatica.
+      - run: python tools/vendor_drift.py
+
+  sbom:
+    name: "SBOM CycloneDX (inclusi i modelli ML)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[api,compliance]"
+
+      - name: SBOM delle dipendenze Python
+        run: |
+          mkdir -p sbom
+          cyclonedx-py environment --output-format json --outfile sbom/base.json
+
+      - name: SBOM del container (OS, binari di sistema, layer di base)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh \
+            | sh -s -- -b /usr/local/bin
+          syft dir:. -o cyclonedx-json=sbom/filesystem.json
+
+      # Il passo che i concorrenti non fanno: i modelli ML entrano nel SBOM come
+      # componenti, con hash dei pesi e licenza DEI PESI (distinta da quella del
+      # codice di inferenza). Vedi docs/license-compliance.md §4.
+      #
+      # TODO(pre-release): rimuovere continue-on-error. Oggi fallisce di
+      # proposito perche' models/registry.json contiene placeholder TODO non
+      # ancora compilati: il lavoro residuo resta visibile invece di essere
+      # silenziosamente assente.
+      - name: Inserimento dei modelli ML nel SBOM
+        continue-on-error: true
+        run: python tools/sbom_models.py --sbom sbom/base.json --out sbom/testudo.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom/
+          # Conservata per l'intera durata del supporto contrattuale: un cliente
+          # in due diligence chiede il SBOM della versione che ha installato,
+          # non dell'ultima.
+          retention-days: 90
+
+  notices:
+    name: "THIRD-PARTY-NOTICES aggiornato"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[api,compliance]"
+      - run: python tools/generate_notices.py
+      - name: Fallisce se il file committato e' obsoleto
+        run: |
+          if ! git diff --exit-code THIRD-PARTY-NOTICES.md; then
+            echo "THIRD-PARTY-NOTICES.md non aggiornato."
+            echo "Esegui: python tools/generate_notices.py && git add THIRD-PARTY-NOTICES.md"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: third-party-notices
+          path: THIRD-PARTY-NOTICES.md
