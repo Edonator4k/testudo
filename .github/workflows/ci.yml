@@ -22,9 +22,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install -e ".[dev]"
+      # L'extra `api` e' necessaria: quattro moduli di test importano fastapi e
+      # httpx. Con solo [dev] la raccolta dei test falliva.
+      - run: pip install -e ".[dev,api]"
       - run: ruff check .
       - run: pytest -q
+        env:
+          # I test si appoggiano alla configurazione dimostrativa.
+          TESTUDO_SEED_DEMO: "1"
 
   architecture-gate:
     name: "Gate architetturale: core non importa upstream"
