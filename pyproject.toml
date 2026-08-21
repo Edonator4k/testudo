@@ -3,12 +3,16 @@ name = "testudo"
 version = "0.1.0"
 description = "Piattaforma per definire, applicare, monitorare e auditare guardrail su applicazioni LLM"
 requires-python = ">=3.11"
+# PEP 639: con un'espressione SPDX in `license`, il classifier legacy
+# "License :: OSI Approved :: ..." non e' piu' ammesso e setuptools rifiuta la
+# build. Ironia utile: e' la stessa transizione che tools/license_gate.py
+# gestisce leggendo `License-Expression` prima dei classifier.
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 classifiers = [
-  "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python :: 3",
   "Topic :: Security",
+  "Intended Audience :: Developers",
 ]
 
 # Dipendenze del core: deliberatamente minime.
@@ -49,6 +53,13 @@ dev = [
 compliance = [
   "cyclonedx-bom>=4,<8",
 ]
+
+# I pacchetti si dichiarano: `models/` e `vendor/` sono directory di dati, non
+# pacchetti Python, e senza questa sezione setuptools si rifiuta di indovinare
+# in un layout piatto. Anche questo difetto era invisibile nell'ambiente di
+# sviluppo e l'ha trovato la verifica su una copia pulita.
+[tool.setuptools.packages.find]
+include = ["testudo*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
