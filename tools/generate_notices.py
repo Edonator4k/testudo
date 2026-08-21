@@ -16,6 +16,12 @@ solo in due diligence.
 Nota di marchio (Apache-2.0 §6): questo file e' un documento legale di
 attribuzione, NON materiale di marketing. L'attribuzione e' dovuta; l'uso del
 marchio non e' concesso.
+
+IMPORTANTE — con quali extra generarlo. Il file deve riflettere l'artefatto
+DISTRIBUITO, non l'ambiente di sviluppo: si genera con `pip install -e
+".[api,compliance]"`, la stessa combinazione usata dalla CI. Includere le
+dipendenze di solo test sarebbe scorretto, non soltanto rumoroso: attribuisce
+componenti che non vengono distribuite a nessuno.
 """
 
 from __future__ import annotations

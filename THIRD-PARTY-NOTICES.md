@@ -12,7 +12,7 @@ titolari, e non conferisce ad essi alcun ruolo rispetto a Testudo
 (Apache-2.0 §6 esclude espressamente la concessione di diritti sui marchi).
 
 Generato il: 2026-08-21
-Componenti: 31
+Componenti: 52
 
 ---
 
@@ -32,25 +32,60 @@ Componenti: 31
 - Licenza: MIT
 - Origine: Documentation, https://anyio.readthedocs.io/en/latest/
 
+## arrow 1.4.0
+
+- Licenza: vedi classifier
+- Origine: Documentation, https://arrow.readthedocs.io
+
 ## attrs 26.1.0
 
 - Licenza: MIT
 - Origine: Documentation, https://www.attrs.org/
+
+## boolean.py 5.0
+
+- Licenza: BSD-2-Clause
+- Origine: https://github.com/bastikr/boolean.py
 
 ## certifi 2026.7.22
 
 - Licenza: MPL-2.0
 - Origine: https://github.com/certifi/python-certifi
 
+## chardet 5.2.0
+
+- Licenza: LGPL
+- Origine: https://github.com/chardet/chardet
+
 ## click 8.4.2
 
 - Licenza: BSD-3-Clause
 - Origine: Changes, https://click.palletsprojects.com/page/changes/
 
+## cyclonedx-bom 7.3.1
+
+- Licenza: Apache-2.0
+- Origine: Bug Tracker, https://github.com/CycloneDX/cyclonedx-python/issues
+
+## cyclonedx-python-lib 11.12.0
+
+- Licenza: Apache-2.0
+- Origine: Bug Tracker, https://github.com/CycloneDX/cyclonedx-python-lib/issues
+
+## defusedxml 0.7.1
+
+- Licenza: PSFL
+- Origine: https://github.com/tiran/defusedxml
+
 ## fastapi 0.141.1
 
 - Licenza: MIT
 - Origine: Homepage, https://github.com/fastapi/fastapi
+
+## fqdn 1.5.1
+
+- Licenza: MPL 2.0
+- Origine: https://github.com/ypcrts/fqdn
 
 ## google-re2 1.1.20251105
 
@@ -82,10 +117,15 @@ Componenti: 31
 - Licenza: BSD-3-Clause
 - Origine: Changelog, https://github.com/kjd/idna/blob/master/HISTORY.md
 
-## iniconfig 2.3.0
+## isoduration 20.11.0
 
-- Licenza: MIT
-- Origine: Homepage, https://github.com/pytest-dev/iniconfig
+- Licenza: UNKNOWN
+- Origine: https://github.com/bolsote/isoduration
+
+## jsonpointer 3.1.1
+
+- Licenza: Modified BSD License
+- Origine: https://github.com/stefankoegl/python-json-pointer
 
 ## jsonschema 4.26.0
 
@@ -97,6 +137,26 @@ Componenti: 31
 - Licenza: MIT
 - Origine: Documentation, https://jsonschema-specifications.readthedocs.io/
 
+## lark 1.3.1
+
+- Licenza: MIT
+- Origine: Homepage, https://github.com/lark-parser/lark
+
+## license-expression 30.4.4
+
+- Licenza: Apache-2.0
+- Origine: https://github.com/aboutcode-org/license-expression
+
+## lxml 6.1.2
+
+- Licenza: BSD-3-Clause
+- Origine: https://lxml.de/
+
+## packageurl-python 0.17.6
+
+- Licenza: MIT
+- Origine: https://github.com/package-url/packageurl-python
+
 ## packaging 26.3
 
 - Licenza: Apache-2.0 OR BSD-2-Clause
@@ -107,9 +167,15 @@ Componenti: 31
 - Licenza: MIT
 - Origine: Homepage, https://pip.pypa.io/
 
-## pluggy 1.6.0
+## pip-requirements-parser 32.0.1
 
 - Licenza: MIT
+- Origine: https://github.com/nexB/pip-requirements-parser
+
+## py-serializable 2.1.0
+
+- Licenza: Apache-2.0
+- Origine: Bug Tracker, https://github.com/madpah/serializable/issues
 
 ## pydantic 2.13.4
 
@@ -121,30 +187,50 @@ Componenti: 31
 - Licenza: MIT
 - Origine: https://github.com/pydantic/pydantic
 
-## Pygments 2.21.0
-
-- Licenza: BSD-2-Clause
-- Origine: Homepage, https://pygments.org
-
-## pytest 9.1.1
+## pyparsing 3.3.2
 
 - Licenza: MIT
-- Origine: Changelog, https://docs.pytest.org/en/stable/changelog.html
+- Origine: Documentation, https://pyparsing-docs.readthedocs.io/en/latest/
 
-## pytest-asyncio 1.4.0
+## python-dateutil 2.9.0.post0
 
-- Licenza: Apache-2.0
-- Origine: Bug Tracker, https://github.com/pytest-dev/pytest-asyncio/issues
+- Licenza: Dual License
+- Origine: https://github.com/dateutil/dateutil
 
 ## referencing 0.37.0
 
 - Licenza: MIT
 - Origine: Documentation, https://referencing.readthedocs.io/
 
+## rfc3339-validator 0.1.4
+
+- Licenza: MIT license
+- Origine: https://github.com/naimetti/rfc3339-validator
+
+## rfc3986-validator 0.1.1
+
+- Licenza: MIT license
+- Origine: https://github.com/naimetti/rfc3986-validator
+
+## rfc3987-syntax 1.1.0
+
+- Licenza: MIT
+- Origine: Homepage, https://github.com/willynilly/rfc3987-syntax
+
 ## rpds-py 2026.6.3
 
 - Licenza: MIT
 - Origine: Documentation, https://rpds.readthedocs.io/
+
+## six 1.17.0
+
+- Licenza: MIT
+- Origine: https://github.com/benjaminp/six
+
+## sortedcontainers 2.4.0
+
+- Licenza: Apache 2.0
+- Origine: http://www.grantjenks.com/docs/sortedcontainers/
 
 ## SQLAlchemy 2.0.52
 
@@ -156,6 +242,10 @@ Componenti: 31
 - Licenza: BSD-3-Clause
 - Origine: Homepage, https://github.com/Kludex/starlette
 
+## testudo 0.1.0
+
+- Licenza: Apache-2.0
+
 ## typing-inspection 0.4.4
 
 - Licenza: MIT
@@ -166,10 +256,25 @@ Componenti: 31
 - Licenza: PSF-2.0
 - Origine: Bug Tracker, https://github.com/python/typing_extensions/issues
 
+## tzdata 2026.3
+
+- Licenza: Apache-2.0
+- Origine: https://github.com/python/tzdata
+
+## uri-template 1.3.0
+
+- Licenza: MIT License
+- Origine: homepage, https://gitlab.linss.com/open-source/python/uri-template
+
 ## uvicorn 0.52.4
 
 - Licenza: BSD-3-Clause
 - Origine: Changelog, https://uvicorn.dev/release-notes
+
+## webcolors 25.10.0
+
+- Licenza: BSD-3-Clause
+- Origine: Documentation, https://webcolors.readthedocs.io
 
 ---
 

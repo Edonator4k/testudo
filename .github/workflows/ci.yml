@@ -161,6 +161,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      # Gli extra devono corrispondere all'artefatto distribuito: le attribuzioni
+      # coprono cio' che viene consegnato, non le dipendenze di solo test.
       - run: pip install -e ".[api,compliance]"
       - run: python tools/generate_notices.py
       - name: Fallisce se il file committato e' obsoleto
