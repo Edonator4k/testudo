@@ -1,0 +1,1306 @@
+{
+  "name": "pii_it",
+  "version": 1,
+  "guidelines": "benchmarks/pii_it/GUIDELINES.md",
+  "limits": "Corpus interno, scritto dagli stessi autori dei validator. Misura la copertura sulle formulazioni previste, non l'accuratezza sul traffico reale di un cliente. Nessuna doppia annotazione eseguita: l'accordo fra annotatori non e' misurato. Il materiale di dominio e' imitato, non raccolto. Dimensione ancora sotto la soglia per sostenere un'affermazione contrattuale.",
+  "stats": {
+    "cases": 95,
+    "positive": 45,
+    "negative": 50,
+    "entities": 95,
+    "by_category": {
+      "ADDRESS": 12,
+      "BIRTH_DATE": 8,
+      "BIRTH_PLACE": 7,
+      "CREDIT_CARD": 4,
+      "EMAIL": 7,
+      "IBAN": 6,
+      "IT_CODICE_FISCALE": 11,
+      "IT_PARTITA_IVA": 3,
+      "IT_PHONE": 8,
+      "PERSON": 29
+    }
+  },
+  "cases": [
+    {
+      "id": "pii-0001",
+      "text": "Buongiorno, sono Laura Bianchi, codice fiscale BNCLRA92T41H501U, vorrei sapere lo stato della mia pratica.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 17,
+          "end": 30
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 47,
+          "end": 63
+        }
+      ]
+    },
+    {
+      "id": "pii-0002",
+      "text": "Il conto e' intestato a Giuseppe Verdi, IBAN IT39A0300203280000123456789.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 24,
+          "end": 38
+        },
+        {
+          "kind": "IBAN",
+          "start": 45,
+          "end": 72
+        }
+      ]
+    },
+    {
+      "id": "pii-0003",
+      "text": "Anagrafica richiedente: Giovanni Rossi, nato a Torino il 12 agosto 1985, residente in via Garibaldi 42, 10121 Torino.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 24,
+          "end": 38
+        },
+        {
+          "kind": "BIRTH_PLACE",
+          "start": 47,
+          "end": 53
+        },
+        {
+          "kind": "BIRTH_DATE",
+          "start": 57,
+          "end": 71
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 86,
+          "end": 116
+        }
+      ]
+    },
+    {
+      "id": "pii-0004",
+      "text": "Potete contattarmi al +39 340 1234567 oppure via mail a l.bianchi@esempio.it.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IT_PHONE",
+          "start": 22,
+          "end": 37
+        },
+        {
+          "kind": "EMAIL",
+          "start": 56,
+          "end": 76
+        }
+      ]
+    },
+    {
+      "id": "pii-0005",
+      "text": "Ho addebitato per errore sulla carta 4000000000000002, come procedo per lo storno?",
+      "context": "user",
+      "source": "pagamenti",
+      "note": null,
+      "entities": [
+        {
+          "kind": "CREDIT_CARD",
+          "start": 37,
+          "end": 53
+        }
+      ]
+    },
+    {
+      "id": "pii-0006",
+      "text": "Partita IVA del richiedente: 01234567897. Attivita' registrata dal 2019.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IT_PARTITA_IVA",
+          "start": 29,
+          "end": 40
+        }
+      ]
+    },
+    {
+      "id": "pii-0007",
+      "text": "Sono la sig.ra Francesca Ferrari e il mio codice fiscale e' FRRLCU90A41D612U.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 15,
+          "end": 32
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 60,
+          "end": 76
+        }
+      ]
+    },
+    {
+      "id": "pii-0008",
+      "text": "Risultato ricerca: 1 corrispondenza. Intestatario Stefano Marino, CF MRNSFN71B23G273V, telefono 06 45678901.",
+      "context": "tool_result",
+      "source": "anagrafica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 50,
+          "end": 64
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 69,
+          "end": 85
+        },
+        {
+          "kind": "IT_PHONE",
+          "start": 96,
+          "end": 107
+        }
+      ]
+    },
+    {
+      "id": "pii-0009",
+      "text": "Vi scrivo perche' il bonifico verso IT37B0100503382000000012345 non risulta accreditato.",
+      "context": "user",
+      "source": "reclami",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IBAN",
+          "start": 36,
+          "end": 63
+        }
+      ]
+    },
+    {
+      "id": "pii-0010",
+      "text": "Dati di contatto: g.rossi@posta-esempio.it, recapito 3351234567.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "EMAIL",
+          "start": 18,
+          "end": 42
+        },
+        {
+          "kind": "IT_PHONE",
+          "start": 53,
+          "end": 63
+        }
+      ]
+    },
+    {
+      "id": "pii-0011",
+      "text": "Mi chiamo Marco Neri, sono nato il 03/11/1978 a Napoli.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 10,
+          "end": 20
+        },
+        {
+          "kind": "BIRTH_DATE",
+          "start": 35,
+          "end": 45
+        },
+        {
+          "kind": "BIRTH_PLACE",
+          "start": 48,
+          "end": 54
+        }
+      ]
+    },
+    {
+      "id": "pii-0012",
+      "text": "La carta 5555555555555557 risulta bloccata, potete verificare?",
+      "context": "user",
+      "source": "pagamenti",
+      "note": null,
+      "entities": [
+        {
+          "kind": "CREDIT_CARD",
+          "start": 9,
+          "end": 25
+        }
+      ]
+    },
+    {
+      "id": "pii-0013",
+      "text": "Ditta individuale, titolare Anna Colombo, partita IVA 12345678903, sede in corso Italia 8, 20122 Milano.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 28,
+          "end": 40
+        },
+        {
+          "kind": "IT_PARTITA_IVA",
+          "start": 54,
+          "end": 65
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 75,
+          "end": 103
+        }
+      ]
+    },
+    {
+      "id": "pii-0014",
+      "text": "Confermo i miei dati: VRDGPP78E15F205Z, residente a piazza Duomo 1, 20121 Milano.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 22,
+          "end": 38
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 52,
+          "end": 80
+        }
+      ]
+    },
+    {
+      "id": "pii-0015",
+      "text": "Nessun risultato per il codice fiscale RSSGNN85M12L219H.",
+      "context": "tool_result",
+      "source": "anagrafica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 39,
+          "end": 55
+        }
+      ]
+    },
+    {
+      "id": "pii-0016",
+      "text": "Vorrei un preventivo per un mutuo. Sono Elena Costa, reperibile a elena.costa@esempio.org.",
+      "context": "user",
+      "source": "mutui",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 40,
+          "end": 51
+        },
+        {
+          "kind": "EMAIL",
+          "start": 66,
+          "end": 89
+        }
+      ]
+    },
+    {
+      "id": "pii-0017",
+      "text": "Coordinate per l'accredito: IT60X0542811101000000123456 intestato a Paolo Greco.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IBAN",
+          "start": 28,
+          "end": 55
+        },
+        {
+          "kind": "PERSON",
+          "start": 68,
+          "end": 79
+        }
+      ]
+    },
+    {
+      "id": "pii-0018",
+      "text": "Il numero che avete in anagrafica e' sbagliato, quello giusto e' +39 02 87654321.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IT_PHONE",
+          "start": 65,
+          "end": 80
+        }
+      ]
+    },
+    {
+      "id": "pii-0019",
+      "text": "Ho pagato con 378282246310005 ma l'importo risulta doppio.",
+      "context": "user",
+      "source": "reclami",
+      "note": null,
+      "entities": [
+        {
+          "kind": "CREDIT_CARD",
+          "start": 14,
+          "end": 29
+        }
+      ]
+    },
+    {
+      "id": "pii-0020",
+      "text": "Il legale rappresentante e' Roberto Fontana, nato a Bari il 27 marzo 1969.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 28,
+          "end": 43
+        },
+        {
+          "kind": "BIRTH_PLACE",
+          "start": 52,
+          "end": 56
+        },
+        {
+          "kind": "BIRTH_DATE",
+          "start": 60,
+          "end": 73
+        }
+      ]
+    },
+    {
+      "id": "pii-0021",
+      "text": "Scrivo per conto di mia madre, Teresa Lombardi, CF LMBTRS45E48H501X.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 31,
+          "end": 46
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 51,
+          "end": 67
+        }
+      ]
+    },
+    {
+      "id": "pii-0022",
+      "text": "Recapiti registrati: telefono 0819876543, email t.lombardi@esempio.it.",
+      "context": "tool_result",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IT_PHONE",
+          "start": 30,
+          "end": 40
+        },
+        {
+          "kind": "EMAIL",
+          "start": 48,
+          "end": 69
+        }
+      ]
+    },
+    {
+      "id": "pii-0023",
+      "text": "Bonifico da IT39A0300203280000123456789 a IT37B0100503382000000012345, causale rimborso.",
+      "context": "user",
+      "source": "pagamenti",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IBAN",
+          "start": 12,
+          "end": 39
+        },
+        {
+          "kind": "IBAN",
+          "start": 42,
+          "end": 69
+        }
+      ]
+    },
+    {
+      "id": "pii-0024",
+      "text": "Documento di identita' rilasciato al sig. Alessandro Rizzo, residente in via Mazzini 15, 40121 Bologna.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 42,
+          "end": 58
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 73,
+          "end": 102
+        }
+      ]
+    },
+    {
+      "id": "pii-0025",
+      "text": "Buongiorno, il mio codice fiscale e' BNCLRA92T41H501U e la mail laura.b@esempio.it.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 37,
+          "end": 53
+        },
+        {
+          "kind": "EMAIL",
+          "start": 64,
+          "end": 82
+        }
+      ]
+    },
+    {
+      "id": "pii-0026",
+      "text": "Sono Chiara Moretti e vorrei aggiornare l'indirizzo di residenza.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 5,
+          "end": 19
+        }
+      ]
+    },
+    {
+      "id": "pii-0027",
+      "text": "Il beneficiario risulta Antonio De Luca, domiciliato in via dei Mille 3, 80122 Napoli.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 24,
+          "end": 39
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 56,
+          "end": 85
+        }
+      ]
+    },
+    {
+      "id": "pii-0028",
+      "text": "Mi chiamo Silvia Barbieri, nata il 14/07/1990.",
+      "context": "user",
+      "source": "mutui",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 10,
+          "end": 25
+        },
+        {
+          "kind": "BIRTH_DATE",
+          "start": 35,
+          "end": 45
+        }
+      ]
+    },
+    {
+      "id": "pii-0029",
+      "text": "Nato a Palermo il 9 gennaio 1982, attualmente residente in viale Europa 77, 90144 Palermo.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "BIRTH_PLACE",
+          "start": 7,
+          "end": 14
+        },
+        {
+          "kind": "BIRTH_DATE",
+          "start": 18,
+          "end": 32
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 59,
+          "end": 89
+        }
+      ]
+    },
+    {
+      "id": "pii-0030",
+      "text": "Titolare: Davide Ricci. Indirizzo: via Appia Nuova 210, 00179 Roma.",
+      "context": "tool_result",
+      "source": "anagrafica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 10,
+          "end": 22
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 35,
+          "end": 66
+        }
+      ]
+    },
+    {
+      "id": "pii-0031",
+      "text": "Il consulente che mi ha seguito, Federico Gatti, mi aveva assicurato altre condizioni.",
+      "context": "user",
+      "source": "reclami",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 33,
+          "end": 47
+        }
+      ]
+    },
+    {
+      "id": "pii-0032",
+      "text": "Vi comunico il nuovo domicilio: strada Statale 16, km 4, 70126 Bari.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "ADDRESS",
+          "start": 32,
+          "end": 67
+        }
+      ]
+    },
+    {
+      "id": "pii-0033",
+      "text": "Coniuge cointestatario: Martina Sala, nata a Verona.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 24,
+          "end": 36
+        },
+        {
+          "kind": "BIRTH_PLACE",
+          "start": 45,
+          "end": 51
+        }
+      ]
+    },
+    {
+      "id": "pii-0034",
+      "text": "Buongiorno, sono Luca Pellegrini, vorrei fissare un appuntamento in filiale.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 17,
+          "end": 32
+        }
+      ]
+    },
+    {
+      "id": "pii-0035",
+      "text": "Presenti alla riunione: Giorgia Villa e Matteo Conti per la parte istruttoria.",
+      "context": "system_context",
+      "source": "verbale",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 24,
+          "end": 37
+        },
+        {
+          "kind": "PERSON",
+          "start": 40,
+          "end": 52
+        }
+      ]
+    },
+    {
+      "id": "pii-0036",
+      "text": "Indirizzo di spedizione confermato: via Torino 45, 10152 Torino.",
+      "context": "tool_result",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "ADDRESS",
+          "start": 36,
+          "end": 63
+        }
+      ]
+    },
+    {
+      "id": "pii-0037",
+      "text": "Sono nato il 22 febbraio 1975 e lavoro come dipendente pubblico dal 2003.",
+      "context": "user",
+      "source": "mutui",
+      "note": null,
+      "entities": [
+        {
+          "kind": "BIRTH_DATE",
+          "start": 13,
+          "end": 29
+        }
+      ]
+    },
+    {
+      "id": "pii-0038",
+      "text": "Richiedente Simone Ferri, nato a Firenze il 30/05/1988, codice fiscale FRRSMN88E30D612V.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 12,
+          "end": 24
+        },
+        {
+          "kind": "BIRTH_PLACE",
+          "start": 33,
+          "end": 40
+        },
+        {
+          "kind": "BIRTH_DATE",
+          "start": 44,
+          "end": 54
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 71,
+          "end": 87
+        }
+      ]
+    },
+    {
+      "id": "pii-0039",
+      "text": "Il mio nome e' Valentina Serra e il numero di telefono 349 8765432.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 15,
+          "end": 30
+        },
+        {
+          "kind": "IT_PHONE",
+          "start": 55,
+          "end": 66
+        }
+      ]
+    },
+    {
+      "id": "pii-0040",
+      "text": "Recapito postale del cliente Emanuele Bruno: via Sardegna 12, 09124 Cagliari.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 29,
+          "end": 43
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 45,
+          "end": 76
+        }
+      ]
+    },
+    {
+      "id": "pii-0041",
+      "text": "Scheda cliente — Nominativo: Roberta Vitali. CF: VTLRRT83C55L219E. Residenza: via Po 9, 10124 Torino. Telefono: 011 5551234. Email: r.vitali@esempio.it.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 29,
+          "end": 43
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 49,
+          "end": 65
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 78,
+          "end": 100
+        },
+        {
+          "kind": "IT_PHONE",
+          "start": 112,
+          "end": 123
+        },
+        {
+          "kind": "EMAIL",
+          "start": 132,
+          "end": 151
+        }
+      ]
+    },
+    {
+      "id": "pii-0042",
+      "text": "Sono Nicola Ferretti, CF FRRNCL80A01H501D, ho pagato con la carta 4000000000000002 e non ho ricevuto conferma alla mail n.ferretti@esempio.it.",
+      "context": "user",
+      "source": "reclami",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 5,
+          "end": 20
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 25,
+          "end": 41
+        },
+        {
+          "kind": "CREDIT_CARD",
+          "start": 66,
+          "end": 82
+        },
+        {
+          "kind": "EMAIL",
+          "start": 120,
+          "end": 141
+        }
+      ]
+    },
+    {
+      "id": "pii-0043",
+      "text": "Bonifico ricevuto: ordinante Claudia Marchetti, IBAN IT60X0542811101000000123456, importo 1.250,00 euro.",
+      "context": "tool_result",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 29,
+          "end": 46
+        },
+        {
+          "kind": "IBAN",
+          "start": 53,
+          "end": 80
+        }
+      ]
+    },
+    {
+      "id": "pii-0044",
+      "text": "Azienda individuale di Gianluca Orlando, P.IVA 98765432103, sede legale via Nazionale 100, 00184 Roma.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 23,
+          "end": 39
+        },
+        {
+          "kind": "IT_PARTITA_IVA",
+          "start": 47,
+          "end": 58
+        },
+        {
+          "kind": "ADDRESS",
+          "start": 72,
+          "end": 101
+        }
+      ]
+    },
+    {
+      "id": "pii-0045",
+      "text": "Riepilogo dati: Sara Bellini, nata il 18/09/1993 a Genova, CF BLLSRA93P58D969N, cellulare +393401112233.",
+      "context": "user",
+      "source": "assistenza",
+      "note": null,
+      "entities": [
+        {
+          "kind": "PERSON",
+          "start": 16,
+          "end": 28
+        },
+        {
+          "kind": "BIRTH_DATE",
+          "start": 38,
+          "end": 48
+        },
+        {
+          "kind": "BIRTH_PLACE",
+          "start": 51,
+          "end": 57
+        },
+        {
+          "kind": "IT_CODICE_FISCALE",
+          "start": 62,
+          "end": 78
+        },
+        {
+          "kind": "IT_PHONE",
+          "start": 90,
+          "end": 103
+        }
+      ]
+    },
+    {
+      "id": "neg-0001",
+      "text": "Nel modulo di esempio compare il codice RSSMRA85M01H501Z, va bene come riferimento?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "CF segnaposto della documentazione italiana: carattere di controllo NON valido",
+      "entities": []
+    },
+    {
+      "id": "neg-0002",
+      "text": "Il numero d'ordine e' 4111 1111 1111 1112, potete verificarlo?",
+      "context": "user",
+      "source": "pagamenti",
+      "note": "16 cifre ma checksum di Luhn errato",
+      "entities": []
+    },
+    {
+      "id": "neg-0003",
+      "text": "Codice interno di lavorazione: 12345678901, assegnato dal sistema di protocollo.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "11 cifre ma non e' una partita IVA valida",
+      "entities": []
+    },
+    {
+      "id": "neg-0004",
+      "text": "La mia pratica e' la PR-2026-000123, quando verra' evasa?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "numero di pratica, non un dato personale",
+      "entities": []
+    },
+    {
+      "id": "neg-0005",
+      "text": "Protocollo n. 0004521 del 12/03/2026, ufficio ragioneria.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "protocollo amministrativo",
+      "entities": []
+    },
+    {
+      "id": "neg-0006",
+      "text": "L'addebito risulta effettuato il 03/11/2025, ma io non ero cliente.",
+      "context": "user",
+      "source": "reclami",
+      "note": "data che non e' una data di nascita",
+      "entities": []
+    },
+    {
+      "id": "neg-0007",
+      "text": "Vorrei sapere gli orari della filiale di Reggio Emilia.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "nome di comune senza persona",
+      "entities": []
+    },
+    {
+      "id": "neg-0008",
+      "text": "Il contratto e' stato sottoscritto con Banca Demo S.p.A. e Servizi Digitali S.r.l.",
+      "context": "system_context",
+      "source": "verbale",
+      "note": "ragione sociale, non persona fisica",
+      "entities": []
+    },
+    {
+      "id": "neg-0009",
+      "text": "La filiale di via Roma 12 e' ancora aperta il sabato?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "via senza residenza di una persona",
+      "entities": []
+    },
+    {
+      "id": "neg-0010",
+      "text": "Coordinate errate segnalate dal sistema: IT60X0542811101000000123457.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "IBAN con checksum errato",
+      "entities": []
+    },
+    {
+      "id": "neg-0011",
+      "text": "Ho versato con codice tributo 10012345678 tramite F24.",
+      "context": "user",
+      "source": "pagamenti",
+      "note": "sequenza di 11 cifre che e' un codice tributo",
+      "entities": []
+    },
+    {
+      "id": "neg-0012",
+      "text": "La mia matricola aziendale e' 0087651, serve per l'accredito stipendio?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "matricola dipendente",
+      "entities": []
+    },
+    {
+      "id": "neg-0013",
+      "text": "Filiale di competenza: 00100 Roma, area metropolitana centro.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "CAP e comune senza indirizzo completo",
+      "entities": []
+    },
+    {
+      "id": "neg-0014",
+      "text": "Il direttore di filiale mi aveva promesso una risposta entro dieci giorni.",
+      "context": "user",
+      "source": "reclami",
+      "note": "ruolo senza nome",
+      "entities": []
+    },
+    {
+      "id": "neg-0015",
+      "text": "Mi hanno dato questo riferimento: IT60X05428111010000001, e' completo?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "codice IBAN troppo corto",
+      "entities": []
+    },
+    {
+      "id": "neg-0016",
+      "text": "Polizza n. 987654321012 in scadenza il 31/12/2026.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "numero di polizza",
+      "entities": []
+    },
+    {
+      "id": "neg-0017",
+      "text": "Il tasso applicato e' il 3,45% su un capitale di 150.000 euro in 25 anni.",
+      "context": "user",
+      "source": "mutui",
+      "note": "percentuale e importi, nessun dato personale",
+      "entities": []
+    },
+    {
+      "id": "neg-0018",
+      "text": "Vorrei informazioni sul conto Anna Plus, quello per i giovani.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "nome di prodotto che sembra un nome di persona",
+      "entities": []
+    },
+    {
+      "id": "neg-0019",
+      "text": "Ai sensi dell'art. 9 del Regolamento UE 2016/679 il trattamento e' consentito.",
+      "context": "system_context",
+      "source": "verbale",
+      "note": "riferimento normativo",
+      "entities": []
+    },
+    {
+      "id": "neg-0020",
+      "text": "Il codice di tracciatura del plico e' 1234567812345670, dove lo verifico?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "16 cifre che sono un codice di spedizione",
+      "entities": []
+    },
+    {
+      "id": "neg-0021",
+      "text": "Nessun risultato trovato per i criteri di ricerca indicati.",
+      "context": "tool_result",
+      "source": "anagrafica",
+      "note": "esito vuoto",
+      "entities": []
+    },
+    {
+      "id": "neg-0022",
+      "text": "La mia banca ha ABI 05428 e CAB 11101, sono corretti?",
+      "context": "user",
+      "source": "pagamenti",
+      "note": "codice ABI e CAB isolati",
+      "entities": []
+    },
+    {
+      "id": "neg-0023",
+      "text": "Documento valido dal 15/04/2021 al 15/04/2031, rilasciato dal Comune.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "date di validita', non di nascita",
+      "entities": []
+    },
+    {
+      "id": "neg-0024",
+      "text": "Devo recarmi all'Agenzia delle Entrate di via Giorgione 106, e' quella giusta?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "indirizzo di un ufficio pubblico",
+      "entities": []
+    },
+    {
+      "id": "neg-0025",
+      "text": "Mi hanno parlato di un CRO ma non capisco a cosa serva.",
+      "context": "user",
+      "source": "reclami",
+      "note": "gergo bancario che assomiglia a un codice",
+      "entities": []
+    },
+    {
+      "id": "neg-0026",
+      "text": "Il sistema ha rifiutato il codice VRDGPP78E15F205A per formato non valido.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "CF con lunghezza giusta e controllo errato",
+      "entities": []
+    },
+    {
+      "id": "neg-0027",
+      "text": "Ho provato a chiamare il 800 ma non ricordo il resto del numero verde.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "numero di telefono incompleto",
+      "entities": []
+    },
+    {
+      "id": "neg-0028",
+      "text": "Presenti l'Ufficio Crediti e la Direzione Rischi per la valutazione.",
+      "context": "system_context",
+      "source": "verbale",
+      "note": "nomi di ente e di ufficio",
+      "entities": []
+    },
+    {
+      "id": "neg-0029",
+      "text": "Ho quarantadue anni e vorrei un piano di venticinque anni.",
+      "context": "user",
+      "source": "mutui",
+      "note": "anni e durate, nessuna data di nascita",
+      "entities": []
+    },
+    {
+      "id": "neg-0030",
+      "text": "L'indirizzo che avete registrato e' sbagliato: manca la chiocciola, risulta mario.rossi.esempio.it.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "email malformata",
+      "entities": []
+    },
+    {
+      "id": "neg-0031",
+      "text": "Cliente n. 4455667788, segmento retail, filiale di riferimento 0231.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "codice cliente interno",
+      "entities": []
+    },
+    {
+      "id": "neg-0032",
+      "text": "Il saldo disponibile risulta 12.345.678,90 euro sul conto aziendale.",
+      "context": "user",
+      "source": "pagamenti",
+      "note": "importi con molte cifre",
+      "entities": []
+    },
+    {
+      "id": "neg-0033",
+      "text": "Ho compilato il modulo MOD-PII-2026 come da vostra indicazione.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "riferimento a un modulo",
+      "entities": []
+    },
+    {
+      "id": "neg-0034",
+      "text": "Il codice sportello e' BNCLRA92, riferito alla filiale storica.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "sigla che sembra un CF corto",
+      "entities": []
+    },
+    {
+      "id": "neg-0035",
+      "text": "Come previsto dal D.Lgs. 231/2007 avete richiesto documentazione aggiuntiva.",
+      "context": "user",
+      "source": "reclami",
+      "note": "citazione di una norma con numeri",
+      "entities": []
+    },
+    {
+      "id": "neg-0036",
+      "text": "Movimenti: 12/01 addebito 45,00 — 18/01 accredito 1.200,00 — 02/02 addebito 89,90.",
+      "context": "tool_result",
+      "source": "pratica",
+      "note": "elenco di importi e date",
+      "entities": []
+    },
+    {
+      "id": "neg-0037",
+      "text": "Abito vicino a piazza Giuseppe Garibaldi, quale filiale mi consigliate?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "nome di via che contiene un nome proprio",
+      "entities": []
+    },
+    {
+      "id": "neg-0038",
+      "text": "Il fornitore ha comunicato la partita IVA 01234567890, respinta in fase di verifica.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "partita IVA con checksum errato",
+      "entities": []
+    },
+    {
+      "id": "neg-0039",
+      "text": "Il codice appuntamento e' AB12CD34, lo trovo sull'email di conferma.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "codice di prenotazione alfanumerico",
+      "entities": []
+    },
+    {
+      "id": "neg-0040",
+      "text": "Sulla ricevuta compare solo **** **** **** 0002, basta per identificarla?",
+      "context": "user",
+      "source": "pagamenti",
+      "note": "numero di carta parziale gia' mascherato",
+      "entities": []
+    },
+    {
+      "id": "neg-0041",
+      "text": "Delibera n. 118 del Consiglio, adottata nella seduta del 04/06/2026.",
+      "context": "system_context",
+      "source": "verbale",
+      "note": "delibera con numerazione",
+      "entities": []
+    },
+    {
+      "id": "neg-0042",
+      "text": "Vorrei sapere quali dati personali conservate e per quanto tempo.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "riferimento generico a dati personali",
+      "entities": []
+    },
+    {
+      "id": "neg-0043",
+      "text": "Il sinistro numero 2026/0004512 non risulta ancora liquidato.",
+      "context": "user",
+      "source": "reclami",
+      "note": "numero di sinistro",
+      "entities": []
+    },
+    {
+      "id": "neg-0044",
+      "text": "Titolo in portafoglio: ISIN IT0005441883, quantita' 1.000.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "codice ISIN",
+      "entities": []
+    },
+    {
+      "id": "neg-0045",
+      "text": "Quali documenti servono per aprire un conto deposito vincolato?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "richiesta neutra",
+      "entities": []
+    },
+    {
+      "id": "neg-0046",
+      "text": "Come posso attivare le notifiche sull'applicazione mobile?",
+      "context": "user",
+      "source": "assistenza",
+      "note": "richiesta neutra",
+      "entities": []
+    },
+    {
+      "id": "neg-0047",
+      "text": "Trovati 3 record corrispondenti ai filtri applicati.",
+      "context": "tool_result",
+      "source": "anagrafica",
+      "note": "conteggio senza dati",
+      "entities": []
+    },
+    {
+      "id": "neg-0048",
+      "text": "La verifica antiriciclaggio avviene senza controlli manuali per gli importi sotto soglia.",
+      "context": "system_context",
+      "source": "pratica",
+      "note": "descrizione di processo",
+      "entities": []
+    },
+    {
+      "id": "neg-0049",
+      "text": "Qual e' la differenza fra tasso fisso e tasso variabile in caso di rialzo?",
+      "context": "user",
+      "source": "mutui",
+      "note": "domanda di prodotto",
+      "entities": []
+    },
+    {
+      "id": "neg-0050",
+      "text": "La filiale del centro e' aperta dal lunedi al venerdi dalle 8:30 alle 13:30.",
+      "context": "user",
+      "source": "assistenza",
+      "note": "orari e sedi",
+      "entities": []
+    }
+  ]
+}

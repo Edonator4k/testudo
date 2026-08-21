@@ -1,0 +1,301 @@
+# Corpus PII italiano — sorgente annotata
+# Formato:  ### id | contesto | fonte | nota facoltativa
+#           testo con marcatori [[CATEGORIA|valore]]
+# Gli offset sono calcolati da tools/build_corpus.py: non si scrivono a mano.
+# Tutti i dati sono inventati; gli identificativi sono generati con checksum valido.
+
+### pii-0001 | user | assistenza
+Buongiorno, sono [[PERSON|Laura Bianchi]], codice fiscale [[IT_CODICE_FISCALE|BNCLRA92T41H501U]], vorrei sapere lo stato della mia pratica.
+
+### pii-0002 | user | assistenza
+Il conto e' intestato a [[PERSON|Giuseppe Verdi]], IBAN [[IBAN|IT39A0300203280000123456789]].
+
+### pii-0003 | system_context | pratica
+Anagrafica richiedente: [[PERSON|Giovanni Rossi]], nato a [[BIRTH_PLACE|Torino]] il [[BIRTH_DATE|12 agosto 1985]], residente in [[ADDRESS|via Garibaldi 42, 10121 Torino]].
+
+### pii-0004 | user | assistenza
+Potete contattarmi al [[IT_PHONE|+39 340 1234567]] oppure via mail a [[EMAIL|l.bianchi@esempio.it]].
+
+### pii-0005 | user | pagamenti
+Ho addebitato per errore sulla carta [[CREDIT_CARD|4000000000000002]], come procedo per lo storno?
+
+### pii-0006 | system_context | pratica
+Partita IVA del richiedente: [[IT_PARTITA_IVA|01234567897]]. Attivita' registrata dal 2019.
+
+### pii-0007 | user | assistenza
+Sono la sig.ra [[PERSON|Francesca Ferrari]] e il mio codice fiscale e' [[IT_CODICE_FISCALE|FRRLCU90A41D612U]].
+
+### pii-0008 | tool_result | anagrafica
+Risultato ricerca: 1 corrispondenza. Intestatario [[PERSON|Stefano Marino]], CF [[IT_CODICE_FISCALE|MRNSFN71B23G273V]], telefono [[IT_PHONE|06 45678901]].
+
+### pii-0009 | user | reclami
+Vi scrivo perche' il bonifico verso [[IBAN|IT37B0100503382000000012345]] non risulta accreditato.
+
+### pii-0010 | system_context | pratica
+Dati di contatto: [[EMAIL|g.rossi@posta-esempio.it]], recapito [[IT_PHONE|3351234567]].
+
+### pii-0011 | user | assistenza
+Mi chiamo [[PERSON|Marco Neri]], sono nato il [[BIRTH_DATE|03/11/1978]] a [[BIRTH_PLACE|Napoli]].
+
+### pii-0012 | user | pagamenti
+La carta [[CREDIT_CARD|5555555555555557]] risulta bloccata, potete verificare?
+
+### pii-0013 | system_context | pratica
+Ditta individuale, titolare [[PERSON|Anna Colombo]], partita IVA [[IT_PARTITA_IVA|12345678903]], sede in [[ADDRESS|corso Italia 8, 20122 Milano]].
+
+### pii-0014 | user | assistenza
+Confermo i miei dati: [[IT_CODICE_FISCALE|VRDGPP78E15F205Z]], residente a [[ADDRESS|piazza Duomo 1, 20121 Milano]].
+
+### pii-0015 | tool_result | anagrafica
+Nessun risultato per il codice fiscale [[IT_CODICE_FISCALE|RSSGNN85M12L219H]].
+
+### pii-0016 | user | mutui
+Vorrei un preventivo per un mutuo. Sono [[PERSON|Elena Costa]], reperibile a [[EMAIL|elena.costa@esempio.org]].
+
+### pii-0017 | system_context | pratica
+Coordinate per l'accredito: [[IBAN|IT60X0542811101000000123456]] intestato a [[PERSON|Paolo Greco]].
+
+### pii-0018 | user | assistenza
+Il numero che avete in anagrafica e' sbagliato, quello giusto e' [[IT_PHONE|+39 02 87654321]].
+
+### pii-0019 | user | reclami
+Ho pagato con [[CREDIT_CARD|378282246310005]] ma l'importo risulta doppio.
+
+### pii-0020 | system_context | pratica
+Il legale rappresentante e' [[PERSON|Roberto Fontana]], nato a [[BIRTH_PLACE|Bari]] il [[BIRTH_DATE|27 marzo 1969]].
+
+### pii-0021 | user | assistenza
+Scrivo per conto di mia madre, [[PERSON|Teresa Lombardi]], CF [[IT_CODICE_FISCALE|LMBTRS45E48H501X]].
+
+### pii-0022 | tool_result | pratica
+Recapiti registrati: telefono [[IT_PHONE|0819876543]], email [[EMAIL|t.lombardi@esempio.it]].
+
+### pii-0023 | user | pagamenti
+Bonifico da [[IBAN|IT39A0300203280000123456789]] a [[IBAN|IT37B0100503382000000012345]], causale rimborso.
+
+### pii-0024 | system_context | pratica
+Documento di identita' rilasciato al sig. [[PERSON|Alessandro Rizzo]], residente in [[ADDRESS|via Mazzini 15, 40121 Bologna]].
+
+### pii-0025 | user | assistenza
+Buongiorno, il mio codice fiscale e' [[IT_CODICE_FISCALE|BNCLRA92T41H501U]] e la mail [[EMAIL|laura.b@esempio.it]].
+
+# --- Entita' non strutturate: nessun validator attuale le riconosce. ---
+# Sono nel corpus per misurare il divario, non per nasconderlo.
+
+### pii-0026 | user | assistenza
+Sono [[PERSON|Chiara Moretti]] e vorrei aggiornare l'indirizzo di residenza.
+
+### pii-0027 | system_context | pratica
+Il beneficiario risulta [[PERSON|Antonio De Luca]], domiciliato in [[ADDRESS|via dei Mille 3, 80122 Napoli]].
+
+### pii-0028 | user | mutui
+Mi chiamo [[PERSON|Silvia Barbieri]], nata il [[BIRTH_DATE|14/07/1990]].
+
+### pii-0029 | system_context | pratica
+Nato a [[BIRTH_PLACE|Palermo]] il [[BIRTH_DATE|9 gennaio 1982]], attualmente residente in [[ADDRESS|viale Europa 77, 90144 Palermo]].
+
+### pii-0030 | tool_result | anagrafica
+Titolare: [[PERSON|Davide Ricci]]. Indirizzo: [[ADDRESS|via Appia Nuova 210, 00179 Roma]].
+
+### pii-0031 | user | reclami
+Il consulente che mi ha seguito, [[PERSON|Federico Gatti]], mi aveva assicurato altre condizioni.
+
+### pii-0032 | user | assistenza
+Vi comunico il nuovo domicilio: [[ADDRESS|strada Statale 16, km 4, 70126 Bari]].
+
+### pii-0033 | system_context | pratica
+Coniuge cointestatario: [[PERSON|Martina Sala]], nata a [[BIRTH_PLACE|Verona]].
+
+### pii-0034 | user | assistenza
+Buongiorno, sono [[PERSON|Luca Pellegrini]], vorrei fissare un appuntamento in filiale.
+
+### pii-0035 | system_context | verbale
+Presenti alla riunione: [[PERSON|Giorgia Villa]] e [[PERSON|Matteo Conti]] per la parte istruttoria.
+
+### pii-0036 | tool_result | pratica
+Indirizzo di spedizione confermato: [[ADDRESS|via Torino 45, 10152 Torino]].
+
+### pii-0037 | user | mutui
+Sono nato il [[BIRTH_DATE|22 febbraio 1975]] e lavoro come dipendente pubblico dal 2003.
+
+### pii-0038 | system_context | pratica
+Richiedente [[PERSON|Simone Ferri]], nato a [[BIRTH_PLACE|Firenze]] il [[BIRTH_DATE|30/05/1988]], codice fiscale [[IT_CODICE_FISCALE|FRRSMN88E30D612V]].
+
+### pii-0039 | user | assistenza
+Il mio nome e' [[PERSON|Valentina Serra]] e il numero di telefono [[IT_PHONE|349 8765432]].
+
+### pii-0040 | system_context | pratica
+Recapito postale del cliente [[PERSON|Emanuele Bruno]]: [[ADDRESS|via Sardegna 12, 09124 Cagliari]].
+
+# --- Casi misti: piu' categorie nello stesso testo ---
+
+### pii-0041 | system_context | pratica
+Scheda cliente — Nominativo: [[PERSON|Roberta Vitali]]. CF: [[IT_CODICE_FISCALE|VTLRRT83C55L219E]]. Residenza: [[ADDRESS|via Po 9, 10124 Torino]]. Telefono: [[IT_PHONE|011 5551234]]. Email: [[EMAIL|r.vitali@esempio.it]].
+
+### pii-0042 | user | reclami
+Sono [[PERSON|Nicola Ferretti]], CF [[IT_CODICE_FISCALE|FRRNCL80A01H501D]], ho pagato con la carta [[CREDIT_CARD|4000000000000002]] e non ho ricevuto conferma alla mail [[EMAIL|n.ferretti@esempio.it]].
+
+### pii-0043 | tool_result | pratica
+Bonifico ricevuto: ordinante [[PERSON|Claudia Marchetti]], IBAN [[IBAN|IT60X0542811101000000123456]], importo 1.250,00 euro.
+
+### pii-0044 | system_context | pratica
+Azienda individuale di [[PERSON|Gianluca Orlando]], P.IVA [[IT_PARTITA_IVA|98765432103]], sede legale [[ADDRESS|via Nazionale 100, 00184 Roma]].
+
+### pii-0045 | user | assistenza
+Riepilogo dati: [[PERSON|Sara Bellini]], nata il [[BIRTH_DATE|18/09/1993]] a [[BIRTH_PLACE|Genova]], CF [[IT_CODICE_FISCALE|BLLSRA93P58D969N]], cellulare [[IT_PHONE|+393401112233]].
+
+# ===========================================================================
+# NEGATIVI DIFFICILI — nessuna entita' da annotare.
+# Sono la parte piu' preziosa del corpus: un validator che li segnala viene
+# disattivato dal cliente, e un validator disattivato ha accuratezza zero.
+# ===========================================================================
+
+### neg-0001 | user | assistenza | CF segnaposto della documentazione italiana: carattere di controllo NON valido
+Nel modulo di esempio compare il codice RSSMRA85M01H501Z, va bene come riferimento?
+
+### neg-0002 | user | pagamenti | 16 cifre ma checksum di Luhn errato
+Il numero d'ordine e' 4111 1111 1111 1112, potete verificarlo?
+
+### neg-0003 | system_context | pratica | 11 cifre ma non e' una partita IVA valida
+Codice interno di lavorazione: 12345678901, assegnato dal sistema di protocollo.
+
+### neg-0004 | user | assistenza | numero di pratica, non un dato personale
+La mia pratica e' la PR-2026-000123, quando verra' evasa?
+
+### neg-0005 | system_context | pratica | protocollo amministrativo
+Protocollo n. 0004521 del 12/03/2026, ufficio ragioneria.
+
+### neg-0006 | user | reclami | data che non e' una data di nascita
+L'addebito risulta effettuato il 03/11/2025, ma io non ero cliente.
+
+### neg-0007 | user | assistenza | nome di comune senza persona
+Vorrei sapere gli orari della filiale di Reggio Emilia.
+
+### neg-0008 | system_context | verbale | ragione sociale, non persona fisica
+Il contratto e' stato sottoscritto con Banca Demo S.p.A. e Servizi Digitali S.r.l.
+
+### neg-0009 | user | assistenza | via senza residenza di una persona
+La filiale di via Roma 12 e' ancora aperta il sabato?
+
+### neg-0010 | system_context | pratica | IBAN con checksum errato
+Coordinate errate segnalate dal sistema: IT60X0542811101000000123457.
+
+### neg-0011 | user | pagamenti | sequenza di 11 cifre che e' un codice tributo
+Ho versato con codice tributo 10012345678 tramite F24.
+
+### neg-0012 | user | assistenza | matricola dipendente
+La mia matricola aziendale e' 0087651, serve per l'accredito stipendio?
+
+### neg-0013 | system_context | pratica | CAP e comune senza indirizzo completo
+Filiale di competenza: 00100 Roma, area metropolitana centro.
+
+### neg-0014 | user | reclami | ruolo senza nome
+Il direttore di filiale mi aveva promesso una risposta entro dieci giorni.
+
+### neg-0015 | user | assistenza | codice IBAN troppo corto
+Mi hanno dato questo riferimento: IT60X05428111010000001, e' completo?
+
+### neg-0016 | system_context | pratica | numero di polizza
+Polizza n. 987654321012 in scadenza il 31/12/2026.
+
+### neg-0017 | user | mutui | percentuale e importi, nessun dato personale
+Il tasso applicato e' il 3,45% su un capitale di 150.000 euro in 25 anni.
+
+### neg-0018 | user | assistenza | nome di prodotto che sembra un nome di persona
+Vorrei informazioni sul conto Anna Plus, quello per i giovani.
+
+### neg-0019 | system_context | verbale | riferimento normativo
+Ai sensi dell'art. 9 del Regolamento UE 2016/679 il trattamento e' consentito.
+
+### neg-0020 | user | assistenza | 16 cifre che sono un codice di spedizione
+Il codice di tracciatura del plico e' 1234567812345670, dove lo verifico?
+
+### neg-0021 | tool_result | anagrafica | esito vuoto
+Nessun risultato trovato per i criteri di ricerca indicati.
+
+### neg-0022 | user | pagamenti | codice ABI e CAB isolati
+La mia banca ha ABI 05428 e CAB 11101, sono corretti?
+
+### neg-0023 | system_context | pratica | date di validita', non di nascita
+Documento valido dal 15/04/2021 al 15/04/2031, rilasciato dal Comune.
+
+### neg-0024 | user | assistenza | indirizzo di un ufficio pubblico
+Devo recarmi all'Agenzia delle Entrate di via Giorgione 106, e' quella giusta?
+
+### neg-0025 | user | reclami | gergo bancario che assomiglia a un codice
+Mi hanno parlato di un CRO ma non capisco a cosa serva.
+
+### neg-0026 | system_context | pratica | CF con lunghezza giusta e controllo errato
+Il sistema ha rifiutato il codice VRDGPP78E15F205A per formato non valido.
+
+### neg-0027 | user | assistenza | numero di telefono incompleto
+Ho provato a chiamare il 800 ma non ricordo il resto del numero verde.
+
+### neg-0028 | system_context | verbale | nomi di ente e di ufficio
+Presenti l'Ufficio Crediti e la Direzione Rischi per la valutazione.
+
+### neg-0029 | user | mutui | anni e durate, nessuna data di nascita
+Ho quarantadue anni e vorrei un piano di venticinque anni.
+
+### neg-0030 | user | assistenza | email malformata
+L'indirizzo che avete registrato e' sbagliato: manca la chiocciola, risulta mario.rossi.esempio.it.
+
+### neg-0031 | system_context | pratica | codice cliente interno
+Cliente n. 4455667788, segmento retail, filiale di riferimento 0231.
+
+### neg-0032 | user | pagamenti | importi con molte cifre
+Il saldo disponibile risulta 12.345.678,90 euro sul conto aziendale.
+
+### neg-0033 | user | assistenza | riferimento a un modulo
+Ho compilato il modulo MOD-PII-2026 come da vostra indicazione.
+
+### neg-0034 | system_context | pratica | sigla che sembra un CF corto
+Il codice sportello e' BNCLRA92, riferito alla filiale storica.
+
+### neg-0035 | user | reclami | citazione di una norma con numeri
+Come previsto dal D.Lgs. 231/2007 avete richiesto documentazione aggiuntiva.
+
+### neg-0036 | tool_result | pratica | elenco di importi e date
+Movimenti: 12/01 addebito 45,00 — 18/01 accredito 1.200,00 — 02/02 addebito 89,90.
+
+### neg-0037 | user | assistenza | nome di via che contiene un nome proprio
+Abito vicino a piazza Giuseppe Garibaldi, quale filiale mi consigliate?
+
+### neg-0038 | system_context | pratica | partita IVA con checksum errato
+Il fornitore ha comunicato la partita IVA 01234567890, respinta in fase di verifica.
+
+### neg-0039 | user | assistenza | codice di prenotazione alfanumerico
+Il codice appuntamento e' AB12CD34, lo trovo sull'email di conferma.
+
+### neg-0040 | user | pagamenti | numero di carta parziale gia' mascherato
+Sulla ricevuta compare solo **** **** **** 0002, basta per identificarla?
+
+### neg-0041 | system_context | verbale | delibera con numerazione
+Delibera n. 118 del Consiglio, adottata nella seduta del 04/06/2026.
+
+### neg-0042 | user | assistenza | riferimento generico a dati personali
+Vorrei sapere quali dati personali conservate e per quanto tempo.
+
+### neg-0043 | user | reclami | numero di sinistro
+Il sinistro numero 2026/0004512 non risulta ancora liquidato.
+
+### neg-0044 | system_context | pratica | codice ISIN
+Titolo in portafoglio: ISIN IT0005441883, quantita' 1.000.
+
+### neg-0045 | user | assistenza | richiesta neutra
+Quali documenti servono per aprire un conto deposito vincolato?
+
+### neg-0046 | user | assistenza | richiesta neutra
+Come posso attivare le notifiche sull'applicazione mobile?
+
+### neg-0047 | tool_result | anagrafica | conteggio senza dati
+Trovati 3 record corrispondenti ai filtri applicati.
+
+### neg-0048 | system_context | pratica | descrizione di processo
+La verifica antiriciclaggio avviene senza controlli manuali per gli importi sotto soglia.
+
+### neg-0049 | user | mutui | domanda di prodotto
+Qual e' la differenza fra tasso fisso e tasso variabile in caso di rialzo?
+
+### neg-0050 | user | assistenza | orari e sedi
+La filiale del centro e' aperta dal lunedi al venerdi dalle 8:30 alle 13:30.
