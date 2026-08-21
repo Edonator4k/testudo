@@ -123,7 +123,10 @@ def compila(caso: dict) -> tuple[dict, list[str]]:
 
 
 def main() -> int:
-    base = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "benchmarks" / "pii_it"
+    # `.resolve()` non e' cosmetico: senza, un argomento relativo (la forma usata
+    # dalla CI) faceva fallire `relative_to(ROOT)` piu' sotto.
+    base = (Path(sys.argv[1]).resolve() if len(sys.argv) > 1
+            else ROOT / "benchmarks" / "pii_it")
     casi = parse(base / "source.txt")
 
     compilati, problemi = [], []
