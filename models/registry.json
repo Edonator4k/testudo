@@ -1,0 +1,50 @@
+{
+  "$comment": "Registro interno dei modelli. Ogni voce richiede i cinque attributi obbligatori stabiliti in docs/component-analysis.md §5. Un modello privo di uno di essi non e' promuovibile in produzione: tools/sbom_models.py fa fallire la build.",
+  "models": [
+    {
+      "model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+      "version": "2024.05",
+      "weights_sha256": "TODO-CALCOLARE-AL-PRIMO-INGEST",
+      "weights_license": "Apache-2.0",
+      "inference_code_license": "MIT",
+      "training_data_provenance": "DICHIARATO dall'upstream: dataset misti di prompt injection. NON verificato da noi. Vedi open-questions.md Q4.",
+      "license_verified_at": "2026-08-19",
+      "verified_by": "TODO-NOME-VERIFICATORE",
+      "verification_source": "https://huggingface.co/api/models/protectai/deberta-v3-base-prompt-injection-v2 (tag license:apache-2.0)",
+      "base_model": "microsoft/deberta-v3-base (MIT)",
+      "notes": "Catena pulita su entrambi i livelli: pesi Apache-2.0, modello base MIT."
+    },
+    {
+      "model_id": "unitary/unbiased-toxic-roberta",
+      "version": "2021.03",
+      "weights_sha256": "TODO-CALCOLARE-AL-PRIMO-INGEST",
+      "weights_license": "Apache-2.0",
+      "inference_code_license": "Apache-2.0",
+      "training_data_provenance": "DICHIARATO dall'upstream: Jigsaw Unintended Bias in Toxicity Classification. NON verificato da noi.",
+      "license_verified_at": "2026-08-19",
+      "verified_by": "TODO-NOME-VERIFICATORE",
+      "verification_source": "https://huggingface.co/api/models/unitary/unbiased-toxic-roberta (tag license:apache-2.0)",
+      "notes": "Copertura solo inglese. Il gap italiano e' su roadmap V1 come fine-tuning proprietario."
+    }
+  ],
+  "rejected": [
+    {
+      "model_id": "Babelscape/wikineural-multilingual-ner",
+      "weights_license": "CC-BY-NC-SA-4.0",
+      "reason": "BLOCKER B10 — clausola non commerciale. Registrato qui perche' e' il modello NER multilingue piu' naturale per il mercato italiano: senza questa voce, qualcuno lo riproporrebbe fra sei mesi.",
+      "verified_at": "2026-08-19"
+    },
+    {
+      "model_id": "meta-llama/Llama-Guard-3-8B",
+      "weights_license": "Llama 3.1 Community License",
+      "reason": "Non OSI. Trascina una Acceptable Use Policy di terzi nei nostri contratti enterprise e impone l'attribuzione 'Built with Llama'. Vedi component-analysis.md §1.1.",
+      "verified_at": "2026-08-19"
+    },
+    {
+      "model_id": "philomath-1209/programming-language-identification",
+      "weights_license": "WTFPL",
+      "reason": "Permissiva ma priva di clausole di garanzia e brevetto: rifiutata da molte allowlist enterprise. Funzione marginale, rischio non giustificato.",
+      "verified_at": "2026-08-19"
+    }
+  ]
+}
