@@ -1,0 +1,52 @@
+# Allowlist delle licenze — fonte di verita' eseguibile per tools/license_gate.py
+# Documentazione e motivazioni: docs/license-compliance.md §1
+
+[allowed]
+# SPDX id ammessi per l'intero albero delle dipendenze, dirette e transitive.
+ids = [
+  "MIT",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "Apache-2.0",
+  "ISC",
+  "PostgreSQL",
+  "Python-2.0",
+  "PSF-2.0",
+  "Unlicense",
+  "CC0-1.0",
+  "MIT-CMU",
+  "HPND",
+  "Zlib",
+  "MPL-2.0",   # copyleft per-file: ammessa SOLO se usata non modificata
+]
+
+[denied]
+# Marcati esplicitamente per produrre un messaggio d'errore utile invece di un
+# generico "non in allowlist". Ogni voce corrisponde a un blocker di Fase 1.
+patterns = [
+  "AGPL",       # incompatibile con la distribuzione Apache-2.0 — Redis 8, Grafana, MinIO
+  "GPL-2",      # es. python-Levenshtein, dipendenza transitiva comune
+  "GPL-3",
+  "LGPL",       # ammissibile solo con linking dinamico: richiede analisi caso per caso
+  "SSPL",
+  "BUSL", "BSL",
+  "Elastic",    # guardrails-api, Arize Phoenix
+  "FSL",        # Sentry
+  "CC-BY-NC", "NonCommercial", "non-commercial",  # Babelscape/wikineural
+  "CC-BY-SA",   # share-alike sui pesi dei modelli
+  "WTFPL",      # priva di clausole di garanzia e brevetto
+  "NOASSERTION",
+]
+
+# Deroghe. Ognuna richiede pacchetto, versione esatta, approvatore nominale e
+# data di scadenza. Alla scadenza il gate torna a fallire: una deroga permanente
+# e' un blocker non affrontato.
+#
+# [[exceptions]]
+# package = "esempio-pkg"
+# version = "1.2.3"
+# license = "MPL-2.0"
+# reason  = "usata non modificata, linking dinamico"
+# approved_by = "nome.cognome"
+# expires = "2026-12-31"
+exceptions = []
